@@ -27,6 +27,8 @@
   From the phone they can't: run it yourself.
 - **The user teaches by spelling out (hijje):** "Kaaf zabar ka, Taa zair ti: kati, Baa zabar ba: katiba". Keep recordings in
   separate pieces (letter name, mark name, sound) so the site can chain them; record whole words, never stitch syllables.
+- **Recordings and their sound:** read `docs/recordings/sound-quality.md`. One chain, `tools/voice-dsp.js`, makes every
+  clip (the sound lab and `tools/cut-letters.js` share it); a phone that records two microphones is never mixed to one.
 - **Qaida work:** read `QAIDA-BUILD.md` (steps, skills, decisions) and `QAIDA-CONTENT.md`. End every reply about the
   Qaida with one line: current step, its skills, next step (the user asked, 2026-09-14).
 - **Building Lesson 2 (step 4)?** Read `docs/lesson-2/` first — the full specification, `README.md` in that folder

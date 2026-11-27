@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sound lab</title>
+<style>
+  :root {
+    --bg: #faf8f3; --card: #fff; --ink: #1d1b16; --muted: #6b665a; --line: #e4dfd2; --accent: #1f6f5c; --accent-ink: #fff;
+    --high: #a3302a; --high-wash: #f9e3e1; --medium: #9a5b00; --medium-wash: #fbf1df; --low: #4f5f8f; --low-wash: #e8ecf7;
+    --chip: #f1ede3; --pick: #b8860b;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15140f; --card: #1f1d17; --ink: #efeadc; --muted: #a49d8b; --line: #36322a; --accent: #5fc3a6; --accent-ink: #10201b;
+      --high: #f08a80; --high-wash: #321b19; --medium: #e0a24a; --medium-wash: #2c2414; --low: #9fb0e8; --low-wash: #1c2133;
+      --chip: #2a2720; --pick: #f2c14e;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 20px 16px 80px; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  h2 { font-size: 1.05rem; margin: 0 0 8px; }
+  p { margin: 0 0 10px; }
+  .lede { color: var(--muted); max-width: 70ch; }
+  button { font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px;
+    min-height: 40px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  .bar { background: var(--bg); border-bottom: 1px solid var(--line); padding: 10px 0; margin-bottom: 14px; }
+  @media (min-height: 860px) and (min-width: 700px) { .bar { position: sticky; top: 0; z-index: 2; } }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0; }
+  .row > .label { min-width: 7.5rem; color: var(--muted); font-size: .9rem; }
+  .note { color: var(--muted); font-size: .88rem; min-height: 1.3em; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 12px 0; }
+  details > summary { cursor: pointer; font-weight: 600; min-height: 32px; }
+  .sliders { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px 18px; margin-top: 10px; }
+  .sliders label { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; font-size: .9rem; }
+  .sliders input { grid-column: 1 / -1; width: 100%; }
+  .sliders output { font-variant-numeric: tabular-nums; color: var(--muted); }
+  .findings { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+  .findings li { padding: 8px 10px; border-radius: 8px; border-left: 4px solid var(--line); background: var(--chip); font-size: .92rem; }
+  .findings li.high { border-color: var(--high); background: var(--high-wash); }
+  .findings li.medium { border-color: var(--medium); background: var(--medium-wash); }
+  .findings li.low { border-color: var(--low); background: var(--low-wash); }
+  .filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+  .filters button { min-height: 36px; padding: 4px 10px; font-size: .92rem; }
+  .group-title { margin: 18px 0 6px; font-size: .95rem; color: var(--muted); font-weight: 600; }
+  .clips { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+  .clip { display: grid; grid-template-columns: 3rem minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; padding: 8px 10px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+  .clip.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .clip .glyph { font-size: 1.6rem; text-align: center; font-family: "Amiri Quran", "Scheherazade New", "Noto Naskh Arabic", serif; }
+  .clip .name { font-weight: 600; }
+  .clip .chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+  .chip { font-size: .78rem; padding: 1px 8px; border-radius: 999px; background: var(--chip); color: var(--muted); }
+  .chip.warn { background: var(--medium-wash); color: var(--medium); }
+  .chip.bad { background: var(--high-wash); color: var(--high); }
+  .clip .result { font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .clip .acts { display: flex; gap: 6px; }
+  .clip .acts button { min-width: 44px; }
+  .picked { color: var(--pick); }
+  #status { color: var(--medium); min-height: 1.4em; }
+  kbd { font: .85em ui-monospace, monospace; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; }
+  @media (max-width: 600px) {
+    .clip { grid-template-columns: 2.4rem minmax(0, 1fr); }
+    .clip .acts { grid-column: 1 / -1; }
+    .row > .label { min-width: 100%; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Sound lab</h1>
+  <p class="lede">Every recording of the teacher, with ways to make it sound better. Pick a sound, tap a clip, switch and
+    listen again. All the options are set to the <b>same loudness</b>, so you hear the sound itself and not the volume.
+    Private: this page runs on this computer only.</p>
+  <p class="lede">Keys: <kbd>1</kbd>–<kbd>7</kbd> choose a sound and play it again · <kbd>Space</kbd> play again ·
+    <kbd>A</kbd> as recorded, then your choice · <kbd>↑</kbd> <kbd>↓</kbd> the clip before or after · <kbd>P</kbd> pick this one.</p>
+
+  <div class="bar" id="bar">
+    <div class="row" role="group" aria-labelledby="l-sound"><span class="label" id="l-sound">Sound</span><span id="presets" class="row"></span></div>
+    <div class="row" role="group" aria-labelledby="l-hiss"><span class="label" id="l-hiss">Ease the hiss</span><span id="hiss" class="row"></span></div>
+    <div class="row" role="group" aria-labelledby="l-throat"><span class="label" id="l-throat">ʿAyn throat</span><span id="throat" class="row"></span></div>
+    <div class="row" role="group" aria-labelledby="l-quality"><span class="label" id="l-quality">Quality</span><span id="quality" class="row"></span></div>
+    <div class="row"><span class="label">Test</span><button type="button" id="blind" aria-pressed="false">Blind: hide the names</button>
+      <button type="button" id="reveal" hidden>Show the names</button><button type="button" id="play-all">▶ Play all shown</button>
+      <button type="button" id="stop">■ Stop</button></div>
+    <p class="note" id="preset-note"></p>
+    <p id="status" role="status" aria-live="polite">Loading…</p>
+  </div>
+
+  <details class="panel" id="tune">
+    <summary>Fine-tune (the "Custom" sound)</summary>
+    <p class="note">Start from any sound, move a slider, and tap a clip. "Copy these settings" puts them on the clipboard to send to Claude.</p>
+    <div class="sliders" id="sliders"></div>
+    <div class="row" style="margin-top:10px"><button type="button" id="from-preset">Start from the chosen sound</button>
+      <button type="button" id="copy-settings">Copy these settings</button></div>
+  </details>
+
+  <details class="panel" id="findings-panel" open>
+    <summary>What the measuring found</summary>
+    <ul class="findings" id="findings"></ul>
+  </details>
+
+  <section class="panel">
+    <h2>Your picks</h2>
+    <p class="note" id="picks-summary">Tap ★ on a clip (or press <kbd>P</kbd>) when the sound you are hearing is the one you want.</p>
+    <div class="row"><button type="button" id="copy-picks">Copy my picks</button><button type="button" id="clear-picks">Clear my picks</button></div>
+  </section>
+
+  <div class="filters" id="filters" role="group" aria-label="Which clips to show"></div>
+  <div id="clips"></div>
+</main>
+<script src="voice-dsp.js"></script>
+<script src="sound-lab.js"></script>
+</body>
+</html>

@@ -6,6 +6,11 @@
 //       every version of every letter, for a before-and-after page: before, off, gentle, medium, strong, verystrong
 //   node tools/cut-letters.js <recording.wav> <cuts.json> --site <version> [--use ya=ya-take1]
 //       one version into site/qaida/audio/<group>/, and the <group> list of site/qaida/audio/manifest.json
+//   node tools/cut-letters.js <recording.wav> <cuts.json> --site clean|clear|warm|studio|raw|custom
+//       [--hiss off|light|medium|strong] [--rate 44100|22050] [--settings '<json>'] [--out <folder>]
+//       a sound from the sound lab (tools/sound-lab.html), made by the same code (tools/voice-dsp.js) with the same
+//       numbers, so what the user picked by ear is what goes on the site. --settings is "Copy these settings" from the
+//       lab's Custom sound. --out writes the files there instead, and leaves the site and its manifest alone.
 //
 // <recording.wav> is 16-bit PCM: tools/m4a-to-wav.ps1 makes one from a phone's .m4a. <cuts.json> says where each letter
 // is, in seconds (it lives beside the recording in recordings-inbox/, which git ignores), and which manifest group they
@@ -291,11 +296,58 @@ if (option('--compare')) {
   report.forEach((r, i) => console.log(`${r.name.padEnd(18)} ${String(r.loudness).padStart(6)} ${db(gains[i]).toFixed(1).padStart(5)} ${String(r.peakDb).padStart(5)} ${String(r.hiss).padStart(5)}  ${['gentle', 'medium', 'strong', 'verystrong'].map((v) => String(r.softened[v]).padStart(4)).join(' ')}`));
 }
 
+// ------------------------------------------------------------------- the sound lab's chains (tools/voice-dsp.js)
+const DSP = require('./voice-dsp.js');
+const LAB_SOURCES = path.join(ROOT, 'recordings-inbox', 'sound-lab', 'sources.json');
+const CHAINS = new Set([...Object.keys(DSP.PRESETS), 'custom']);
+function labSettings(version) {
+  const rate = Number(option('--rate') || 44100);
+  if (![44100, 22050].includes(rate)) throw new Error('--rate is 44100 or 22050');
+  if (version === 'custom') return { ...JSON.parse(option('--settings') || '{}'), rate };
+  if (version === 'raw') return { rate };
+  const hiss = option('--hiss') || 'light';
+  if (!DSP.HISS[hiss]) throw new Error(`--hiss is one of ${Object.keys(DSP.HISS).join(', ')}`);
+  const { label, note, ...preset } = DSP.PRESETS[version];
+  const { label: hissLabel, ...h } = DSP.HISS[hiss];
+  return { ...preset, ...h, rate };
+}
+// Each recording as the lab sees it: the channel, room noise, voice level, tone match, hum and room echo that
+// tools/audio-report.js measured; a recording it has not measured is measured here (no tone match, hum or echo then).
+const labKnown = fs.existsSync(LAB_SOURCES) ? JSON.parse(fs.readFileSync(LAB_SOURCES, 'utf8')).sources : [];
+const labSources = new Map();
+function labSourceOf(l) {
+  const file = l.source ? path.join(path.dirname(path.resolve(wavPath)), l.source) : path.resolve(wavPath);
+  if (!labSources.has(file)) {
+    const known = labKnown.find((s) => decodeURIComponent(s.url).endsWith(`/${path.basename(file)}`));
+    const wav = DSP.parseWav(fs.readFileSync(file));
+    const channel = known ? known.channel : DSP.bestChannel(wav.channels);
+    const signal = DSP.channelOf(wav.channels, channel);
+    const m = known || DSP.analyseSource(signal, wav.rate);
+    labSources.set(file, { rate: wav.rate, signal, noise: m.noise, vref: m.vref, match: known ? known.match : null, hum: known ? known.hum : null, rt60: known ? known.rt60 : null });
+  }
+  return labSources.get(file);
+}
+function renderLab(version) {
+  const settings = labSettings(version);
+  return all.map((l) => {
+    const r = DSP.render(labSourceOf(l), { from: l.from, to: l.to, fadeIn: l.fadeIn, fadeOut: l.fadeOut }, settings);
+    return { letter: l, samples: r.samples, rate: r.rate, hissDb: r.hissMaxDb || 0, limitDb: r.limitDb };
+  });
+}
+
 if (option('--site')) {
   const version = option('--site');
   const swaps = Object.fromEntries((option('--use') || '').split(',').filter(Boolean).map((pair) => pair.split('=')));
-  const rendered = render(version);
+  const lab = CHAINS.has(version);
+  const rendered = lab ? renderLab(version) : render(version);
+  const rate = lab ? rendered[0].rate : outRate;
   const bySlug = new Map(rendered.map((r) => [r.letter.slug, r]));
+  if (option('--out')) { // a trial: the files only, somewhere else
+    const dir = path.resolve(option('--out'));
+    for (const r of rendered) writeWav(path.join(dir, group, `${r.letter.slug}.wav`), r.samples, rate, seedOf(r.letter.slug));
+    console.log(`wrote ${rendered.length} ${group} clips (${version}${lab ? `, ${JSON.stringify(labSettings(version))}` : ''}) to ${path.join(dir, group)}; the site is unchanged`);
+    process.exit(0);
+  }
   const manifestPath = path.join(SITE_AUDIO, 'manifest.json');
   const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
   manifest[group] = manifest[group] || {};
@@ -310,7 +362,7 @@ if (option('--site')) {
     }
     const r = bySlug.get(swaps[l.slug] || l.slug);
     if (!r) throw new Error(`no clip "${swaps[l.slug]}" to use for ${l.slug}`);
-    writeWav(path.join(SITE_AUDIO, file), r.samples, outRate, seedOf(l.slug));
+    writeWav(path.join(SITE_AUDIO, file), r.samples, rate, seedOf(l.slug));
     manifest[group][l.key] = file;
     shipped.push(file);
   }

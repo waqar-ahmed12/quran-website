@@ -14,30 +14,11 @@ const wavPath = args[0];
 if (!wavPath) { console.error('usage: node tools/segment-recording.js <recording.wav> [--json <out.json>] [--gap 0.45]'); process.exit(1); }
 const ITEM_GAP = Number(option('--gap', '0.45'));
 
-function readWav(file) {
-  const b = fs.readFileSync(file);
-  if (b.toString('latin1', 0, 4) !== 'RIFF' || b.toString('latin1', 8, 12) !== 'WAVE') throw new Error(`${file} is not a WAV file`);
-  let p = 12, fmt = null;
-  while (p + 8 <= b.length) {
-    const id = b.toString('latin1', p, p + 4), size = b.readUInt32LE(p + 4), body = p + 8;
-    if (id === 'fmt ') fmt = { format: b.readUInt16LE(body), channels: b.readUInt16LE(body + 2), rate: b.readUInt32LE(body + 4), bits: b.readUInt16LE(body + 14) };
-    if (id === 'data') {
-      if (!fmt || fmt.bits !== 16) throw new Error('expected 16-bit PCM');
-      const frames = Math.floor(Math.min(size, b.length - body) / (2 * fmt.channels));
-      const mono = new Float32Array(frames);
-      for (let i = 0; i < frames; i++) {
-        let s = 0;
-        for (let c = 0; c < fmt.channels; c++) s += b.readInt16LE(body + 2 * (i * fmt.channels + c));
-        mono[i] = s / fmt.channels / 32768;
-      }
-      return { rate: fmt.rate, mono };
-    }
-    p = body + size + (size & 1);
-  }
-  throw new Error(`${file} has no audio in it`);
-}
-
-const { rate, mono } = readWav(wavPath);
+// One channel: both averaged when they are the same microphone, otherwise the one with the most voice over room (the
+// 27 Nov phone recorded two microphones, and their mix cancels parts of the voice). tools/voice-dsp.js decides.
+const DSP = require('./voice-dsp.js');
+const wav = DSP.parseWav(fs.readFileSync(wavPath));
+const rate = wav.rate, channel = DSP.bestChannel(wav.channels), mono = DSP.channelOf(wav.channels, channel);
 const HOP = Math.round(rate * 0.01); // 10 ms frames
 const nFrames = Math.floor(mono.length / HOP);
 const dbOf = (p) => 10 * Math.log10(p + 1e-12);
@@ -124,7 +105,7 @@ for (const it of items) it.endVowel = endVowel(it);
 const r2 = (v) => Math.round(v * 100) / 100;
 const gaps = pieces.slice(1).map((pc, i) => r2(pc.from - pieces[i].to));
 const summary = {
-  file: wavPath, seconds: r2(mono.length / rate), rate,
+  file: wavPath, seconds: r2(mono.length / rate), rate, channel,
   roomDb: Math.round(floor), loudDb: Math.round(loud), pieces: pieces.length, items: items.length,
   piecesPerItem: items.map((it) => it.pieces.length).join(''),
 };

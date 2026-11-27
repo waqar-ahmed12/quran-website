@@ -19,6 +19,9 @@ The repo is public: nothing private belongs in this file.
   is the hub). The other clone on `C:` has nothing that is not on GitHub.
 - **New recordings:** eight files from the teacher, 27 Nov, each a pass through the alphabet spelled hijje style
   ("Alif zabar a"). Measured, not yet cut: [[docs/recordings/27-nov-recordings|The 27 Nov recordings]].
+- **Sound quality:** every recording measured for what is inconsistent, and a sound lab (`tools/sound-lab.html`) to
+  compare sound options and ease the hiss by ear; the site is unchanged until the user picks:
+  [[docs/recordings/sound-quality|Sound quality and the sound lab]].
 
 ## Branch and site
 

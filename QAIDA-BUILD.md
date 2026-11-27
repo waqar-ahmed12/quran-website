@@ -1365,6 +1365,30 @@ recommendations, and to building without a separate look at lessons 7–9 first 
 mushaf prints; does the halo sit on the wow (it behaves as Lesson 8's does, and at this size wraps most of the item);
 دَوْ standing apart; the walkthrough; the reading page. And the words — every one is Claude's candidate.
 
+### Step 10, 2026-11-27 (later) — the sound measured for what is inconsistent, and a sound lab to pick by ear
+
+*The user: "work hard and look for any inconsistancies, like also give options to make the audio sound with more
+quality, like i will compare and listen. also i want that there is option to ease the hisses on seen and what ever."*
+Full record: `docs/recordings/sound-quality.md`. In short:
+- **One chain, `tools/voice-dsp.js`,** in the browser and in Node: low cut, hum notches, room noise (Wiener), room echo,
+  a split-band de-esser, tone, session matching, loudness on the vowel (BS.1770), a true-peak limiter. Checked
+  numerically (`noise` lands within 0.2 dB of its setting; the limiter holds −1.00 dBTP; the loudness meter reads the
+  standard's 997 Hz test at −3.01 LUFS).
+- **The sound lab, `tools/sound-lab.html`:** As recorded, On the site now, Clean, Clear, Warm, Studio, Custom, all at
+  one loudness; "Ease the hiss" Off/Light/Medium/Strong; Full or 22 kHz; blind test, A/B, picks to copy. A slot for the
+  ʿayn throat treatment the other session ("Audio hiss removal and engineering") is measuring.
+- **`tools/audio-report.js`** measures every recording and clip and writes what the lab reads. **Found:** the 27 Nov
+  phone recorded two microphones (mixed, they cancel parts of the voice: the near one is used now, also by
+  `segment-recording.js`); more room noise and a darker tone on 27 Nov; 100 Hz hum in five files; the site's vowels span
+  −24 to −18.4 LUFS, and the hissiest clips are the quietest (si −3.1 dB); 22 kHz loses the top of an s; many zair and
+  paish sounds rise like a question; 07.39 and 07.41 are the same zabar pass twice; the names of the other files.
+- **`tools/cut-letters.js --site clean|clear|warm|studio|raw|custom [--hiss …] [--rate …] [--out …]`** puts a lab pick on
+  the site, the same to under 2 steps of 16-bit; the old versions are unchanged byte for byte.
+
+**Still the user's:** the picks (sound, hiss, quality), which of 07.39/07.41 to keep, and retakes for the rising sounds.
+**Next:** apply the picks to the site's 112 clips, then cut the 27 Nov spelled clips with the same chain.
+Skills: `ui-ux-pro-max`, `full-output-enforcement` (step 10).
+
 ### Step 10, 2026-11-27 — eight new recordings in, measured, not yet cut (and one workspace again)
 
 *The user: "can we like merge the both workspaces … i have put a new recordings in here, like alif zabar aa, and alif
