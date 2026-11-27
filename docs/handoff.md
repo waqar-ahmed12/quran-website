@@ -1,13 +1,24 @@
 ---
 tags: [handoff, recordings, status]
 ---
-# Handoff: where the work stands (2026-11-24)
+# Handoff: where the work stands (2026-11-24, updated 2026-11-27)
 
 **Part of:** [[MAP]] · [[QAIDA-BUILD]] · [[docs/recordings/letters-build-record|The letter names, recorded]] ·
-[[docs/recordings/sounds-build-record|The sounds with zabar, zair and paish]]
+[[docs/recordings/sounds-build-record|The sounds with zabar, zair and paish]] · [[docs/recordings/27-nov-recordings|The 27 Nov recordings]]
 
 Written when the old PC was sold, so cloud sessions (instructed from the user's phone) and the new PC start from here.
 The repo is public: nothing private belongs in this file.
+
+## 2026-11-27: one workspace again, on the new PC
+
+- **Everything is merged into `qaida-home-and-lesson-1-fixes`:** the old PC's last backup (`old-pc-backup`, nothing new in
+  it), the cloud session's new-PC setup (`claude/blissful-carson-2ofqoo`: worm rules lifted, `setup-pc.ps1`), and the
+  October cloud fix that was never merged (`…-gpo3q6`: lessons 1–14 say "Lesson N of 29", and the interim accessibility
+  audit). All 26 check scripts pass. `main` is untouched, so the live site has not changed.
+- **The working copy is `F:\Claude\quran-website`**, which is also the Obsidian vault (open the folder as a vault; `MAP.md`
+  is the hub). The other clone on `C:` has nothing that is not on GitHub.
+- **New recordings:** eight files from the teacher, 27 Nov, each a pass through the alphabet spelled hijje style
+  ("Alif zabar a"). Measured, not yet cut: [[docs/recordings/27-nov-recordings|The 27 Nov recordings]].
 
 ## Branch and site
 

@@ -5,6 +5,10 @@ tags: [map]
 
 Open **Graph view** (Ctrl+G) to see how these notes connect. Add a `[[link]]` in any note and a line appears in the graph.
 
+## Where the work stands
+- [[docs/handoff|Handoff]] - the branch, the site, the recordings, and the move to the new PC (one workspace, 2026-11-27)
+- [[CLAUDE|Claude's instructions]] - the rules every session reads first
+
 ## Build guides
 - [[WEBSITE-BUILD]] - the landing page, phase by phase
 - [[PLAN]] - the original plan
@@ -16,6 +20,7 @@ Open **Graph view** (Ctrl+G) to see how these notes connect. Add a `[[link]]` in
 - [[docs/recordings/how-to-record|How to record on a phone]] - the setup for every recording sitting
 - [[docs/recordings/letters-build-record|The letter names, recorded]] (built 2026-11-19) - the 29 names on the site, how they were cut and cleaned, Lessons 1-3 speak
 - [[docs/recordings/sounds-build-record|The sounds with zabar, zair and paish, recorded]] (built 2026-11-19) - 77 of 87 on the site, the rest held to be listened to, Lessons 4-6 speak; the marks' names, and letters spelled hijje style ("Baa, zabar, ba")
+- [[docs/recordings/27-nov-recordings|The 27 Nov recordings]] (in, measured, not yet cut) - eight passes through the alphabet spelled in the teacher's own flow ("Alif zabar a"), sorted by vowel; which naming each uses waits for the user's ear
 
 ## Architecture (how the whole system is built)
 - [[docs/architecture/README|Architecture hub]] - the system, frontend, backend, database, API, sync, security, deployment, testing and roadmap

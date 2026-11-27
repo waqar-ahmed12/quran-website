@@ -6,8 +6,7 @@
 ## Where this runs (one workspace, 2026-11-27)
 
 - **The one working copy is `F:\Claude\quran-website`** on the new PC. It is also the Obsidian vault (`MAP.md` is the
-  hub). An older clone at `C:\Users\Waqar Bin Mukhtar\quran-website` and the old PC's
-  `C:\Users\Waqar Ahmed\Desktop\Claude\quran-website` are not used any more.
+  hub). The older clone in the user folder on `C:` and the old PC's copy are not used any more.
 - **Branch:** work lives on `qaida-home-and-lesson-1-fixes`; cloud sessions on GitHub (`waqar-ahmed12/quran-website`)
   use the same branch. Netlify publishes `main` only, so nothing here is live until the user asks for a merge to `main`.
 - Where the work stands: `docs/handoff.md`.

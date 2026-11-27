@@ -1365,6 +1365,22 @@ recommendations, and to building without a separate look at lessons 7–9 first 
 mushaf prints; does the halo sit on the wow (it behaves as Lesson 8's does, and at this size wraps most of the item);
 دَوْ standing apart; the walkthrough; the reading page. And the words — every one is Claude's candidate.
 
+### Step 10, 2026-11-27 — eight new recordings in, measured, not yet cut (and one workspace again)
+
+*The user: "can we like merge the both workspaces … i have put a new recordings in here, like alif zabar aa, and alif
+fatha aa, and others. please have a look … please do the obsidian vault as well".*
+- **One workspace:** every branch merged into this one (the old PC's backup, the new-PC setup, and October's unmerged
+  "Lesson N of 29" fix with its audit); `F:\Claude\quran-website` is the working copy and the vault. All 26 checks pass.
+  See `docs/handoff.md`.
+- **The recordings:** eight `.m4a` files in `recordings-inbox/27-nov/`, each the alphabet spelled in one breath per letter
+  ("Alif zabar a"). Four end on "a", two on "i", two on "u" (measured, checked against the 19 Nov files). Which naming each
+  uses is the user's to say, on `recordings-inbox/check-27-nov.html`. New tool: `tools/segment-recording.js` (finds the
+  spoken pieces and groups them, and measures the vowel each item ends on). Full note:
+  `docs/recordings/27-nov-recordings.md`.
+
+**Still the user's:** name each file (zabar or fatha, zair or kasra, paish or damma; what 07.42 and 07.43 are). **Next:**
+cut lists, then whole spelled clips for `audio.js` `spell`. Skills: `ui-ux-pro-max`, `full-output-enforcement` (step 10).
+
 ### Step 10, 2026-11-19 (last) — the marks' names spoken, and letters spelled the teacher's way (hijje)
 
 *The user: "Yes, add it" (a ▶ beside each mark's name), then, on how they teach: "we spell like kaaf zabar ka, taa zair ti,
