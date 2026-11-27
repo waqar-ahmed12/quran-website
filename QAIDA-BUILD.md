@@ -21,7 +21,7 @@ in both scripts and the per-script `sits` was not built; the board says printed 
 parts and 29 lessons** (`shell.js` rows 15–29, `part: 2`; `home.js` headings; 16–29 say "Not built yet"). Lesson 14's Next
 is an ordinary Next to Lesson 15 (its `data-last` is gone). All 17 check scripts pass. **Still the user's:** the kasra with
 the shadda against a printed Qaida, the halo on the shadda, the hum line, the words, and see "Step P1 built — Lesson 15" in
-the step log. **Left undone, and a decision:** the first-pass pages still say "Lesson N of 14" with a 14-dash track.
+the step log. **Resolved 2026-10-06 (cloud session), merged into this branch 2026-11-27:** lessons 1–14 now say "Lesson N of 29" with a 29-dash track like lessons 15–22; the options-panel row is "Lesson track"; the lesson 5–14 checks expect "of 29" and ignore it in their "no 29" scan.
 **Step P3, Lesson 23 (Al-Fatiha), is built — the first VERSE page, read and never scored** (2026-10-06, the user: "do the next lesson"). `docs/lesson-23/` was written (`01-design`,
 `02-build-record`). `lesson-23.html`, `verses.js`, `fatiha.js` (the kit) and `verse-words.js` (the seven verses, **copied** from Quran.com by `tools/fetch-qaida-verses.js`, both scripts, a hash the check
 recomputes). One verse at a time, its words as buttons; a tapped word says **why it is read that way, one line a reason, each pointing to the lesson that taught it** (Lesson 24, 25 and 27 say "Comes in
