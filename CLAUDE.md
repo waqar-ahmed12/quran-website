@@ -3,26 +3,23 @@
 **Start here:** read `WEBSITE-BUILD.md` (current build instructions), then `PLAN.md` and
 `design-system/quran-landing/MASTER.md`. Where they conflict, `WEBSITE-BUILD.md` wins.
 
-## Where this runs now (2026-11-24)
+## Where this runs (one workspace, 2026-11-27)
 
-The old Windows PC was infected and has been sold. Until the new PC arrives (about a week), the user instructs Claude
-from their phone, in cloud sessions on this GitHub repo: the user can't run scripts or open localhost, so run and check
-things yourself, commit and push, and describe results in words. Read `docs/handoff.md` first: where the work stands.
-On the new PC (clean), the rules below no longer apply; ask before assuming anything about it.
+- **The one working copy is `F:\Claude\quran-website`** on the new PC. It is also the Obsidian vault (`MAP.md` is the
+  hub). An older clone at `C:\Users\Waqar Bin Mukhtar\quran-website` and the old PC's
+  `C:\Users\Waqar Ahmed\Desktop\Claude\quran-website` are not used any more.
+- **Branch:** work lives on `qaida-home-and-lesson-1-fixes`; cloud sessions on GitHub (`waqar-ahmed12/quran-website`)
+  use the same branch. Netlify publishes `main` only, so nothing here is live until the user asks for a merge to `main`.
+- Where the work stands: `docs/handoff.md`.
 
-## The old PC only (sold 2026-11): it was infected (Grenam/Renamer worm, found 2026-09-13)
+## This PC (new, clean — set up 2026-11-26)
 
-- Never run `python`, `py`, `pip`, `ffmpeg`, Git Bash, or anything under `C:\ffmpeg-8.1.2-essentials_build\` or
-  `%LOCALAPPDATA%\Programs\`. Running an infected `.exe` spreads the worm.
-- The Bash tool is broken (Git's `bash.exe` is infected) — use PowerShell. If Grep/Glob fail, use
-  `Get-ChildItem` / `Select-String`.
+- The old PC had a worm (Grenam/Renamer, 2026-09-13) and was sold. This is a **new, clean PC**, so those rules no longer
+  apply. Python, `pip`, Git Bash and the Bash tool are fine to use. Older notes in `PLAN.md`/`WEBSITE-BUILD.md` about
+  the worm describe the old PC only.
+- Tools: Git, Node.js LTS, Python 3. To set them up, run `setup-pc.ps1` (see `WEBSITE-BUILD.md` §0).
 - Never use `dangerouslyDisableSandbox`.
-- Safe: PowerShell cmdlets, `node` (validly signed), Opera GX. Before running any other `.exe`, check
-  `Get-AuthenticodeSignature` is `Valid` and the file is not 533,504 bytes.
-- Save images as PNG or WebP, never `.jpg`.
-- **Obsidian is infected too** (found 2026-10-08): `C:\Users\Waqar Ahmed\Apps\Obsidian\Obsidian.exe` is the 533,504-byte
-  worm (written 2026-09-30), and so are the Start-menu shortcut and `obsidian://` links that open it. The genuine,
-  validly signed app is the hidden `gObsidian.exe` in the same folder. Never launch `Obsidian.exe` there.
+- Keep saving images as PNG or WebP (the existing assets are, and the pipeline expects it).
 
 ## Working with the user
 
@@ -36,7 +33,7 @@ On the new PC (clean), the rules below no longer apply; ask before assuming anyt
 - **Building Lesson 2 (step 4)?** Read `docs/lesson-2/` first — the full specification, `README.md` in that folder
   says the order. `docs/lesson-2/09-going-in-order.md` changes the whole Qaida, not just that lesson.
 - Preview with `node serve.js` → `http://localhost:8777/site/` (launch config "site"; "site-2" is the same on 8778, for when
-  another chat holds 8777). Never `python -m http.server`.
+  another chat holds 8777).
 
 ## Site rules (security and speed, 2026-10-08)
 
