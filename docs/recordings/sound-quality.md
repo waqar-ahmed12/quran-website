@@ -17,9 +17,12 @@ ever."* Nothing on the site has changed: the user listens in the sound lab first
 
 - **Sound:** 1 As recorded · 2 On the site now · 3 Clean · 4 Clear · 5 Warm · 6 Studio · 7 Custom. Every one is set to the
   same loudness on its vowel (−20 LUFS), so a louder option never wins for being louder.
-- **Ease the hiss** (s, sh, ṣ, z…): Off · Light · Medium · Strong. On the name Seen it takes 2.3 / 5.8 / 9.5 dB off the
-  hiss; on sa, si, su 4 / 8 / 12; letters with no hiss are never touched.
-- **ʿAyn throat:** a slot for the treatment being measured in the other session ("Audio hiss removal and engineering").
+- **Ease the hiss** (s, sh, ṣ, z…): Off · Light · Medium · Strong brings every s to the same place against its own
+  vowel: about 3, 6 and 9 dB under it (a natural s sits 6–8 dB under; the teacher's sat up to 8 dB over). Every seen
+  lands within about 1 dB of the others; thaa, zaa, ḥaa, khaa, qaaf, kaaf and the vowels are never touched.
+- **ʿAyn throat:** Off · Shorter (starts 0.1 s before the clear voice) · Softer (the creak 6 dB quieter) · Both
+  (shorter, and what is left 4 dB quieter). It acts on the three ʿayn clips; the filter "ʿAyn" shows them, with the two
+  candidates for zabar's missing ʿa.
 - **Quality:** Full (44.1 kHz) or Small files (22 kHz, what the site uses now). Hear whether the top of an s matters.
 - **Blind test** hides the names; **A/B** plays as recorded, then the chosen sound; **★ / P** picks it for that clip;
   **Copy my picks** puts the choices on the clipboard to paste to Claude. Keys: 1–7, Space, A, P, ↑ ↓.
@@ -42,7 +45,17 @@ All made by one file, `tools/voice-dsp.js`, in the browser and in Node alike, so
   own room tone; it never goes deeper than the setting. Measured in a real pause: the room fell from −58 to −70 dBFS
   with Clean, the vowel unchanged.
 - **Room echo:** late reverberation predicted from 50 ms earlier (Lebart's model), using each room's measured echo time.
-- **Hiss:** a split-band de-esser that only acts on frames that are mostly hiss, from 2.8 kHz (none) to 4.2 kHz (all).
+- **Hiss** (worked out and measured by the session "Audio hiss removal and engineering", 2026-11-27): each frame's hiss
+  (K-weighted, 1.8–12 kHz) against the clip's own vowel. Only frames that are more hiss than voicing, centred above
+  2.5 kHz (an s, sh, ṣ or z, never the friction of ḥaa or khaa) and in a run of 40 ms or more (never a t or k burst).
+  Everything from 1.8 kHz up goes down evenly, so an s keeps its exact shape: seen's centre stays near 6–7 kHz (sheen's
+  is near 3), so it still sounds like seen. Light brings it to 2 dB under the vowel, Medium 5, Strong 8 (at most 10,
+  14 and 18 dB down). It also eases other long hisses a little: the f in fu, the y in yi, ṭi's release.
+- **ʿAyn throat:** the "throat action" is creaky voice at ʿayn's start (slow pulses, 47–64 Hz, uneven, before the clear
+  vowel), so it is a matter of time, not an EQ. Clear voice begins 205 ms into the name ʿAyn, 390 ms into ʿi and 260 ms
+  into ʿu (`clearFrom` in the cut lists). Part of that sound is the letter itself (its pharyngeal shape), so Shorter keeps
+  the last 0.1 s of it, and nothing is ever cut to the clear vowel alone. Every version of an ʿayn clip is set to the
+  same loudness on its clear voice.
 - **Hum:** narrow notches (about 8 Hz wide) only at the harmonics found in that recording.
 - **Session match:** pulls 19 Nov and 27 Nov to their average tone (at most 6 dB at any frequency).
 - Then: cut and fade as before, the sample rate, one loudness for every clip measured on the vowel (not the hiss), and a
@@ -76,19 +89,27 @@ All made by one file, `tools/voice-dsp.js`, in the browser and in Node alike, so
 
 **The teacher's delivery** (no processing can change these; for the ear, and maybe a retake)
 
-11. **The hiss:** the s in sa, si, su peaks 3–7 dB over a loud vowel (si worst, +7.2); the name "kasra" +5.1; Ṣaad and
-    its sounds about level with a vowel. The name Seen is 1.4 dB under. The 27 Nov spelled items reach +10 dB.
-12. **Rising at the end, like a question** (over 2.5 semitones): 6 of the zabar sounds, 10 of the zair sounds
+11. **The hiss runs hot** (the s against its own vowel, K-weighted; a natural s sits 6–8 dB under, so the teacher's seen
+    is about 10–15 dB hot, likely breath on the microphone): the name "kasra" +7.9, si +6.3, sa +4.0, kasra's sheen
+    +2.8, the name Sheen +1.6, su +1.6, the name Seen +1.1, the other sheens +0.3 to +0.6, Hamzah's z 0, the name Ṣaad
+    −0.4. 38 of the 183 spelled items of 27 Nov are hotter than 4 dB under. There is no damage from the phone's codec.
+    "Ease the hiss" fixes the level; the s itself stays an s.
+12. **ʿAyn's "throat action"** is creaky voice before the clear vowel: 205 ms into the name, 390 ms into ʿi (nearly half
+    the clip), 260 ms into ʿu. The 27 Nov takes are milder (60–120 ms). "ʿAyn throat" eases it.
+13. **Rising at the end, like a question** (over 2.5 semitones): 6 of the zabar sounds, 10 of the zair sounds
     (ba dhal ra ṣad ẓa fa lam meem noon waw), 13 of the paish sounds; the names zabar and paish.
-13. **Long short vowels:** zabar dha and za; zair dhi, ri, mi; paish lu, nu (already held off the site for this reason).
+14. **Long short vowels:** zabar dha and za; zair dhi, ri, mi; paish lu, nu (already held off the site for this reason).
 
 **The 27 Nov files** (details in [[docs/recordings/27-nov-recordings|The 27 Nov recordings]])
 
-14. **07.39 and 07.41 are the same zabar pass recorded twice:** their items match each other far more closely than any
+15. **07.39 and 07.41 are the same zabar pass recorded twice:** their items match each other far more closely than any
     other two files (18.8, against 21.1 and up). One is spare: pick the better take.
-15. Which name each file says: 07.39 and 07.41 zabar (sure), 07.43 fatha (probably), 07.42 closest to 07.43, 07.46 zair
+16. Which name each file says: 07.39 and 07.41 zabar (sure), 07.43 fatha (probably), 07.42 closest to 07.43, 07.46 zair
     (sure), 07.47 kasra (by elimination: its items differ from 07.46's as much as two names do), 07.48 paish (sure),
     07.51 damma (sure).
+17. **Zabar's ʿa, missing on the site, can come from 27 Nov:** the end of "ʿAyn zabar ʿa" in 07.39 (about 42.70–43.06 s)
+    and 07.41 (about 34.93–35.35 s), with only 50–60 ms of creak. Both are in the lab ("Candidates"). The three 07.42
+    items each open with a hiss at 7–7.5 kHz, so they are probably retakes of za, not ʿa.
 
 ## Put a pick on the site
 
@@ -98,9 +119,9 @@ After the user picks (for example Clean, Medium hiss, Full):
 node tools/cut-letters.js "recordings-inbox/19 Nov audios 4 files/zabar.wav" "recordings-inbox/19 Nov audios 4 files/zabar-cuts.json" --site clean --hiss medium --rate 44100
 ```
 
-…and the same for `Arabic alphabet.wav` with `letter-cuts.json`, `zair` and `paish`, and `mark-name-cuts.json`. A Custom
-sound: `--site custom --settings '<what "Copy these settings" gave>'`. Add `--out <folder>` to try it without touching
-the site. At 44.1 kHz the WAV files are twice the size (about 9 MB for all 112 clips); a compressed format would be a
+…and the same for `Arabic alphabet.wav` with `letter-cuts.json`, `zair` and `paish`, and `mark-name-cuts.json`. The ʿayn
+choice: `--throat shorter|softer|both` (it acts only on the entries with `clearFrom`). A Custom sound:
+`--site custom --settings '<what "Copy these settings" gave>'`. Add `--out <folder>` to try it without touching the site. At 44.1 kHz the WAV files are twice the size (about 9 MB for all 112 clips); a compressed format would be a
 separate step.
 
 ## The tools
@@ -115,6 +136,6 @@ separate step.
 
 ## Still open
 
-- **The user's ear:** pick a sound, a hiss level and a quality (the lab's picks), and say which of 07.39 / 07.41 to keep.
-- **ʿAyn:** the other session is measuring the throat noise on ʿayn; its treatment goes into the lab's ʿAyn throat slot.
-- Retakes to ask the teacher for, if the ear agrees: the rising sounds (12), and zabar ʿa and za (already wanted).
+- **The user's ear:** pick a sound, a hiss level, an ʿayn choice and a quality (the lab's picks); say which of 07.39 /
+  07.41 to keep, and whether one of the two ʿa candidates can fill zabar's missing ʿa.
+- Retakes to ask the teacher for, if the ear agrees: the rising sounds (13), and za (already wanted).

@@ -20,7 +20,7 @@
     {"key":"ض","glyph":"ضِ","name":"ḍi","slug":"dad","item":17,"from":43.68,"to":44.29},
     {"key":"ط","glyph":"طِ","name":"ṭi","slug":"tta","item":18,"from":45.2,"to":45.73},
     {"key":"ظ","glyph":"ظِ","name":"ẓi","slug":"zza","item":19,"from":46.28,"to":47.15},
-    {"key":"ع","glyph":"عِ","name":"ʿi","slug":"ayn","item":20,"from":47.64,"to":48.47,"fadeIn":0.01},
+    {"key":"ع","glyph":"عِ","name":"ʿi","slug":"ayn","item":20,"from":47.64,"to":48.47,"fadeIn":0.01,"clearFrom":48.03},
     {"key":"غ","glyph":"غِ","name":"ghi","slug":"ghayn","item":21,"from":49.03,"to":49.9},
     {"key":"ف","glyph":"فِ","name":"fi","slug":"fa","item":22,"from":50.75,"to":51.68},
     {"key":"ق","glyph":"قِ","name":"qi","slug":"qaf","item":23,"from":52.51,"to":53.01},

@@ -3,10 +3,10 @@
 // QAIDA-BUILD.md step 10; docs/recordings/sound-quality.md says what each step is for. No dependencies.
 //
 // The chain, in order (each step off unless its setting is on):
-//   high-pass (rumble)  ->  noise (room hiss, learned from the room tone between items)  ->  room (late echo)
-//   ->  hiss (a split-band de-esser for s, sh, s.aad, z...)  ->  tone (warmth, presence, air, and matching one session's
-//   tone to the others)  ->  compression  ->  cut and fade  ->  sample rate  ->  one loudness for every clip  ->  a
-//   true-peak limiter.
+//   high-pass (rumble)  ->  hum notches  ->  noise (room hiss, learned from the room tone between items)  ->  room (late
+//   echo)  ->  hiss (the s, sh, s.aad, z... brought to a set level against the clip's own vowel)  ->  tone (warmth,
+//   presence, air, and matching one session's tone to the others)  ->  compression  ->  throat (ʿayn's creaky start)
+//   ->  cut and fade  ->  sample rate  ->  one loudness for every clip  ->  a true-peak limiter.
 // Loudness is measured on the vowel, not the hiss: the same clip in every version is matched on the frames that are
 // not mostly hiss, so turning the hiss down never turns the vowel up.
 (function (root, factory) {
@@ -260,14 +260,28 @@
 
   // Loudness (ITU-R BS.1770): the K-weighting curve, then mean power. The two filters are redesigned for any sample rate
   // with Brecht De Man's formulas, which give the standard's own 48 kHz coefficients exactly.
-  function kWeight(x, rate) {
+  function kFilters(rate) {
     let K = Math.tan((Math.PI * 1681.974450955533) / rate), Q = 0.7071752369554196;
     const Vh = 10 ** (3.999843853973347 / 20), Vb = Vh ** 0.4996667741545416;
     let a0 = 1 + K / Q + K * K;
     const shelf = { b0: (Vh + (Vb * K) / Q + K * K) / a0, b1: (2 * (K * K - Vh)) / a0, b2: (Vh - (Vb * K) / Q + K * K) / a0, a1: (2 * (K * K - 1)) / a0, a2: (1 - K / Q + K * K) / a0 };
     K = Math.tan((Math.PI * 38.13547087602444) / rate); Q = 0.5003270373238773; a0 = 1 + K / Q + K * K;
     const hp = { b0: 1, b1: -2, b2: 1, a1: (2 * (K * K - 1)) / a0, a2: (1 - K / Q + K * K) / a0 };
+    return { shelf, hp };
+  }
+  function kWeight(x, rate) {
+    const { shelf, hp } = kFilters(rate);
     return runBiquad(runBiquad(x, shelf), hp);
+  }
+  // The same curve as a power gain per STFT band, for measuring inside the frequency-domain steps.
+  const kPowerCache = new Map();
+  function kPower(S) {
+    const key = `${S.rate}:${S.n}`;
+    if (!kPowerCache.has(key)) {
+      const { shelf, hp } = kFilters(S.rate);
+      kPowerCache.set(key, Float64Array.from({ length: S.bins }, (_, k) => { const f = Math.max(1, k * S.hz); return (magnitude(shelf, f, S.rate) * magnitude(hp, f, S.rate)) ** 2; }));
+    }
+    return kPowerCache.get(key);
   }
   function lufs(x, rate) { // integrated loudness with the standard's gates; a clip under 0.4 s is one block
     const y = kWeight(x, rate), block = Math.round(0.4 * rate), step = Math.round(0.1 * rate), z = [];
@@ -306,6 +320,62 @@
       for (let i = Math.round(f * hop); i < Math.min(y.length, Math.round((f + 1) * hop)); i++) { s += y[i] * y[i]; n++; }
     }
     return n ? -0.691 + 10 * Math.log10(s / n) : -Infinity;
+  }
+
+  // The hiss, frame by frame, as it is heard: against the clip's OWN vowel (measured 2026-11-27 by the session "Audio hiss
+  // removal and engineering"; docs/recordings/sound-quality.md). Per frame: hiK, the K-weighted energy 1.8-12 kHz (the
+  // hiss, as loud as it sounds); hiU, the same unweighted; lo, 150 Hz-1 kHz (voicing); allK, K-weighted 150 Hz-12 kHz.
+  // A frame may be eased when it is more hiss than voicing, centred above 2.5 kHz over 1-12 kHz (an s, sh, s.aad or z;
+  // never the friction of h.aa or khaa), and in a run of at least 40 ms (a hiss; never the burst of a t or k). The vowel
+  // level is the 75th percentile of allK over the clip's own frames (not the padding) that are more voicing than hiss,
+  // within 20 dB of its loudest. G (gains already applied) may be null; range is the clip's [first, last] sample in x.
+  function hissFrames(P, G, T, S, range) {
+    const { bins, hz, hop, n, rate } = S, kw = kPower(S);
+    const k150 = Math.ceil(150 / hz), k1k = Math.floor(1000 / hz), k18 = Math.ceil(1800 / hz), k12 = Math.min(bins - 1, Math.floor(12000 / hz));
+    const hiK = new Float64Array(T), hiU = new Float64Array(T), lo = new Float64Array(T), allK = new Float64Array(T), cog = new Float64Array(T);
+    for (let t = 0; t < T; t++) {
+      let a = 0, u = 0, l = 0, al = 0, cs = 0, cw = 0;
+      for (let k = k150; k <= k12; k++) {
+        const i = t * bins + k, p = G ? P[i] * G[i] * G[i] : P[i];
+        al += p * kw[k];
+        if (k >= k18) { a += p * kw[k]; u += p; }
+        if (k <= k1k) l += p;
+        if (k * hz >= 1000) { cs += p * k * hz; cw += p; }
+      }
+      hiK[t] = powDb(a); hiU[t] = powDb(u); lo[t] = powDb(l); allK[t] = powDb(al); cog[t] = cw > 0 ? cs / cw : 0;
+    }
+    const may = new Uint8Array(T);
+    for (let t = 0; t < T; t++) may[t] = hiU[t] > lo[t] && cog[t] > 2500 ? 1 : 0;
+    const minRun = Math.max(1, Math.round((0.04 * rate) / hop));
+    for (let t = 0; t < T;) {
+      if (!may[t]) { t++; continue; }
+      let u = t;
+      while (u < T && may[u]) u++;
+      if (u - t < minRun) may.fill(0, t, u);
+      t = u;
+    }
+    const tA = Math.max(0, Math.ceil((range[0] + n / 2) / hop)), tB = Math.min(T - 1, Math.floor((range[1] + n / 2) / hop));
+    let top = -Infinity;
+    for (let t = tA; t <= tB; t++) if (allK[t] > top) top = allK[t];
+    const vow = [];
+    for (let t = tA; t <= tB; t++) if (lo[t] > hiU[t] && allK[t] > top - 20) vow.push(allK[t]);
+    return { hiK, hiU, lo, allK, cog, may, tA, tB, vowelRef: vow.length ? percentile(vow, 0.75) : top };
+  }
+  // How hot a clip's hiss is: the mean K-weighted level of its hiss frames against its own vowel, in dB (a natural s
+  // sits about 6-8 dB under its vowel), the loudest frame's, and how long the hiss lasts.
+  function measureHiss(x, rate) {
+    const S = stftSetup(rate), { re, im, T } = stft(x, S), P = new Float32Array(T * S.bins);
+    for (let i = 0; i < P.length; i++) P[i] = re[i] * re[i] + im[i] * im[i];
+    const h = hissFrames(P, null, T, S, [0, x.length]);
+    let sum = 0, frames = 0, peak = -Infinity;
+    for (let t = h.tA; t <= h.tB; t++) {
+      if (!h.may[t]) continue;
+      sum += 10 ** (h.hiK[t] / 10); frames++;
+      if (h.hiK[t] > peak) peak = h.hiK[t];
+    }
+    return frames
+      ? { overVowelDb: powDb(sum / frames) - h.vowelRef, peakOverVowelDb: peak - h.vowelRef, ms: (frames * S.hop * 1000) / rate }
+      : { overVowelDb: null, peakOverVowelDb: null, ms: 0 };
   }
 
   // True peak: each sample and the three points between it and the next, read with a 24-tap windowed-sinc interpolator.
@@ -414,7 +484,7 @@
 
   // The frequency-domain steps, one pass: noise, room, hiss and tone each give a gain per frame and band; the gains
   // multiply and the sound is rebuilt once.
-  function spectral(x, source, s) {
+  function spectral(x, source, s, range = [0, x.length]) {
     const S = stftSetup(source.rate), { bins, hz, hop } = S, rate = source.rate;
     const spec = stft(x, S), { re, im, T } = spec;
     const P = new Float32Array(T * bins);
@@ -461,29 +531,21 @@
       report.room = s.room;
     }
 
-    // Hiss: in each frame, the energy from 3.5 kHz up against the voice's usual level (source.vref, a loud vowel's
-    // 150 Hz-3.5 kHz energy). Where it is more than `hissOver` dB above that and the frame is mostly hiss, the top is
-    // turned down by the excess times (1 - 1/hissRatio), at most `hiss` dB, from 2.8 kHz (none) to 4.2 kHz (all of
-    // it). It looks one frame ahead and lets go over 50 ms, so it never chops. Frames that are mostly voice are never
-    // touched, however bright, so a vowel keeps its edge.
+    // Hiss (the de-esser): in each frame that may be eased (hissFrames, above: an s, sh, s.aad or z, never a h.aa, kh or a
+    // t burst), the hiss is brought to `hissOver` dB against the clip's own vowel, at most `hiss` dB down, in proportion
+    // to how much the frame is hiss (none when hiss and voicing are equal, all of it when the hiss is 6 dB over). It is
+    // an even turn-down of everything from 1.8 kHz (softly from 1.4 kHz), so the s keeps its exact shape and stays an s
+    // (its centre moves under 300 Hz, measured). One frame of look-ahead, 50 ms to let go, so it never chops.
     if (s.hiss > 0) {
-      const kS0 = Math.ceil(3500 / hz), kS1 = Math.min(bins - 1, Math.floor(12000 / hz));
-      const kV0 = Math.ceil(150 / hz), kV1 = Math.floor(3500 / hz);
-      const sib = new Float64Array(T), voi = new Float64Array(T);
-      for (let t = 0; t < T; t++) {
-        let a = 0, b = 0;
-        for (let k = kS0; k <= kS1; k++) { const i = t * bins + k; a += P[i] * G[i] * G[i]; }
-        for (let k = kV0; k <= kV1; k++) { const i = t * bins + k; b += P[i] * G[i] * G[i]; }
-        sib[t] = powDb(a); voi[t] = powDb(b);
-      }
-      const vref = Number.isFinite(source.vref) ? source.vref : percentile(voi, 0.9);
+      const h = hissFrames(P, G, T, S, range);
+      report.vowelRef = h.vowelRef;
       const want = new Float64Array(T);
       for (let t = 0; t < T; t++) {
-        const over = sib[t] - (vref + s.hissOver);
-        want[t] = over > 0 && sib[t] - voi[t] > -6 ? Math.min(s.hiss, over * (1 - 1 / Math.max(1.01, s.hissRatio))) : 0;
+        const weight = Math.min(1, Math.max(0, (h.hiU[t] - h.lo[t]) / 6));
+        want[t] = h.may[t] ? Math.min(s.hiss, Math.max(0, h.hiK[t] - (h.vowelRef + s.hissOver))) * weight : 0;
       }
       const rel = s.hiss / Math.max(1, Math.round((0.05 * rate) / hop));
-      const f1 = 2800, f2 = 4200, k1 = Math.floor(f1 / hz);
+      const f1 = 1400, f2 = 1800, k1 = Math.floor(f1 / hz);
       let held = 0;
       for (let t = 0; t < T; t++) {
         held = Math.max(want[t], want[t - 1] || 0, want[t + 1] || 0, held - rel);
@@ -519,7 +581,8 @@
     hum: 0, // 1 = notch out the mains hum harmonics measured in the recording
     noise: 0, noiseSens: 1.3, // dB the room noise may be turned down; how far over the measured noise still counts as noise
     room: 0, rt60: 0.4, // dB of late echo taken out; the room's reverb time in seconds
-    hiss: 0, hissOver: 0, hissRatio: 4, // dB the hiss may be turned down; dB over a loud vowel's level where it starts; its ratio
+    hiss: 0, hissOver: 0, // the most the hiss may be turned down (dB); where it is brought to, against the clip's own vowel (dB)
+    throat: 'off', // ʿayn's creaky start, on clips that carry clearFrom: 'off', 'shorter', 'softer' or 'both'
     warmth: 0, presence: 0, air: 0, match: 0, // tone, dB; match 0..1
     comp: 1, // compression ratio; 1 = off
     target: -20, ceiling: -1, // speech loudness (LUFS, on the vowel) and true-peak ceiling (dBTP)
@@ -534,31 +597,60 @@
     warm: { label: 'Warm', note: 'Clean, rounder and softer at the top.', hpf: 70, hum: 1, noise: 12, warmth: 1.5, presence: -1, air: -2 },
     studio: { label: 'Studio', note: 'Clear with more noise and echo taken out, and the two sessions matched in tone.', hpf: 90, hum: 1, noise: 16, room: 8, warmth: -2, presence: 1.5, air: 1, match: 1 },
   };
-  // "Ease the hiss": how far the de-esser may turn an s down, how early it starts and how firmly. Measured on the
-  // recordings (tools/audio-report.js, 2026-11-27): an s peaks from 1.4 dB under a loud vowel's level (the name Seen) to
-  // 7 dB over it (si); a letter with no hiss stays 2 dB under it or lower, and is in any case mostly voice, so untouched.
+  // "Ease the hiss": where the s is brought to against its own vowel, and the most it may be turned down. Measured
+  // 2026-11-27: the teacher's s sits 1.5 dB (the name Seen) to 8 dB (the name kasra) over its vowel; a natural s sits
+  // about 6-8 dB under. Light leaves it just under the vowel, Strong where natural speech has it.
   const HISS = {
-    off: { hiss: 0, hissOver: 0, hissRatio: 4, label: 'Off' },
-    light: { hiss: 4, hissOver: -6, hissRatio: 2, label: 'Light' },
-    medium: { hiss: 8, hissOver: -10, hissRatio: 3, label: 'Medium' },
-    strong: { hiss: 12, hissOver: -14, hissRatio: 4, label: 'Strong' },
+    off: { hiss: 0, hissOver: 0, label: 'Off' },
+    light: { hiss: 10, hissOver: -2, label: 'Light', note: 'the s 2 dB under its vowel' },
+    medium: { hiss: 14, hissOver: -5, label: 'Medium', note: 'the s 5 dB under its vowel' },
+    strong: { hiss: 18, hissOver: -8, label: 'Strong', note: 'the s 8 dB under its vowel, as in natural speech' },
+  };
+  // ʿAyn's "throat action" is creaky voice at its start (47-64 Hz pulses, before the clear vowel): a matter of time, not
+  // of frequency, so no EQ. The shape inside it (a high first formant, a low second) is the letter ʿayn and partly stays.
+  const THROAT = {
+    off: { label: 'Off', note: 'as it was said', settings: { throat: 'off' } },
+    shorter: { label: 'Shorter', note: 'starts 0.1 s before the clear voice', settings: { throat: 'shorter' } },
+    softer: { label: 'Softer', note: 'the creak 6 dB quieter', settings: { throat: 'softer' } },
+    both: { label: 'Both', note: 'shorter, and what is left of the creak 4 dB quieter', settings: { throat: 'both' } },
   };
 
   // source: { rate, signal (one channel), noise, vref, match } (analyseSource's numbers, and tools/audio-report.js's
-  // match curve). clip: { from, to, fadeIn, fadeOut } in seconds. settings: DEFAULTS, overridden.
+  // match curve). clip: { from, to, fadeIn, fadeOut, clearFrom } in seconds; clearFrom, on an ʿayn clip, is where its
+  // clear voice begins after the creak (tools/audio-report.js carries it from the cut list). settings: DEFAULTS, overridden.
   function render(source, clip, settings = {}) {
     const s = { ...DEFAULTS, ...settings }, rate = source.rate, x = source.signal;
-    const a = Math.max(0, Math.round(clip.from * rate)), b = Math.min(x.length, Math.round(clip.to * rate));
+    // ʿAyn: 'shorter' starts 0.1 s before the clear voice (the last of the ʿayn shape stays) with a 25 ms fade in.
+    const clear = Number.isFinite(clip.clearFrom) ? clip.clearFrom : null;
+    const shorter = clear != null && (s.throat === 'shorter' || s.throat === 'both');
+    const from = shorter ? Math.max(clip.from, clear - 0.1) : clip.from;
+    const a = Math.max(0, Math.round(from * rate)), b = Math.min(x.length, Math.round(clip.to * rate));
     const pad = Math.round(0.35 * rate), a0 = Math.max(0, a - pad), b0 = Math.min(x.length, b + pad);
     let seg = Float32Array.from(x.subarray(a0, b0));
+    // Loudness is matched on the vowel; on an ʿayn clip, on its clear voice only, so every version of it is set alike.
     const mask = speechMask(x.subarray(a, b), rate);
+    if (clear != null) {
+      const before = Math.min(mask.length, Math.max(0, Math.ceil((clear - from) * 100)));
+      if (before < mask.length && mask.subarray(before).some((v) => v)) mask.fill(0, 0, before);
+    }
     let report = {};
     if (s.hpf > 0) seg = highpass(seg, rate, s.hpf);
     // Mains hum: a narrow notch (about 8 Hz wide) at each harmonic tools/audio-report.js found in this recording's room tone.
     if (s.hum && source.hum) for (const f of source.hum) seg = runBiquad(seg, design('notch', f, rate, f / 8));
-    if (s.noise > 0 || s.room > 0 || s.hiss > 0 || s.warmth || s.presence || s.air || s.match) ({ out: seg, report } = spectral(seg, source, s));
+    if (s.noise > 0 || s.room > 0 || s.hiss > 0 || s.warmth || s.presence || s.air || s.match) ({ out: seg, report } = spectral(seg, source, s, [a - a0, b - a0]));
     if (s.comp > 1) seg = compress(seg, rate, s.comp);
-    let out = fade(seg.slice(a - a0, b - a0), rate, clip.fadeIn ?? 0.015, clip.fadeOut ?? 0.08);
+    // ʿAyn: 'softer' lowers the creak 6 dB ('both': 4 dB), back to full in a straight line from 50 ms before the clear
+    // voice to 10 ms after it.
+    if (clear != null && (s.throat === 'softer' || s.throat === 'both')) {
+      const drop = s.throat === 'softer' ? 6 : 4;
+      for (let i = 0; i < seg.length; i++) {
+        const t = (a0 + i) / rate;
+        if (t >= clear + 0.01) break;
+        seg[i] *= dbToGain(t <= clear - 0.05 ? -drop : (-drop * (clear + 0.01 - t)) / 0.06);
+      }
+      report.throat = s.throat;
+    }
+    let out = fade(seg.slice(a - a0, b - a0), rate, shorter ? 0.025 : clip.fadeIn ?? 0.015, clip.fadeOut ?? 0.08);
     let outRate = rate;
     if (s.rate && s.rate !== rate) { out = resample(out, rate, s.rate); outRate = s.rate; }
     const loud = speechLoudness(out, outRate, mask);
@@ -577,7 +669,8 @@
 
   return {
     parseWav, encodeWav, bestChannel, channelOf, fft, design, runBiquad, magnitude, highpass, stftSetup, stft, istft,
-    analyseSource, kWeight, lufs, speechMask, speechLoudness, truePeakTrack, truePeakDb, fade, resample, compress, limit,
-    spectral, render, levelMatch, DEFAULTS, PRESETS, HISS, median, percentile, powDb, dbToGain,
+    analyseSource, kWeight, kPower, lufs, speechMask, speechLoudness, measureHiss, truePeakTrack, truePeakDb, fade,
+    resample, compress, limit, spectral, render, levelMatch, DEFAULTS, PRESETS, HISS, THROAT, median, percentile, powDb,
+    dbToGain,
   };
 }));

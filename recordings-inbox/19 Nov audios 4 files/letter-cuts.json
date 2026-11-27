@@ -1,5 +1,5 @@
 {
-  "_read_me": "Where each letter name is in 'Arabic alphabet.wav' (made from the .m4a by tools/m4a-to-wav.ps1), in seconds. Worked out on 2026-11-19 from the check page's measurements (check-19-nov.html, item numbers in 'item'). 'tail' caps a long final hiss (Alif's f) at that many seconds. Read by tools/cut-letters.js.",
+  "_read_me": "Where each letter name is in 'Arabic alphabet.wav' (made from the .m4a by tools/m4a-to-wav.ps1), in seconds. Worked out on 2026-11-19 from the check page's measurements (check-19-nov.html, item numbers in 'item'). 'tail' caps a long final hiss (Alif's f) at that many seconds. 'clearFrom' (ʿayn, here and in zair-cuts and paish-cuts): where the clear voice begins after its creaky start, measured 2026-11-27, for the sound lab's ʿAyn throat option (docs/recordings/sound-quality.md). Read by tools/cut-letters.js.",
   "source": "Arabic alphabet.wav",
   "letters": [
     { "key": "ا", "glyph": "ا", "name": "Alif", "slug": "alif", "item": 2, "from": 3.51, "to": 4.30, "fadeOut": 0.12 },
@@ -19,7 +19,7 @@
     { "key": "ض", "glyph": "ض", "name": "Ḍaad", "slug": "dad", "item": 16, "from": 38.47, "to": 40.06 },
     { "key": "ط", "glyph": "ط", "name": "Ṭaa", "slug": "tta", "item": 17, "from": 41.16, "to": 42.58 },
     { "key": "ظ", "glyph": "ظ", "name": "Ẓaa", "slug": "zza", "item": 18, "from": 43.48, "to": 45.00 },
-    { "key": "ع", "glyph": "ع", "name": "ʿAyn", "slug": "ayn", "item": 19, "from": 45.85, "to": 47.27 },
+    { "key": "ع", "glyph": "ع", "name": "ʿAyn", "slug": "ayn", "item": 19, "from": 45.85, "to": 47.27, "clearFrom": 46.055 },
     { "key": "غ", "glyph": "غ", "name": "Ghayn", "slug": "ghayn", "item": 20, "from": 48.21, "to": 49.90 },
     { "key": "ف", "glyph": "ف", "name": "Faa", "slug": "fa", "item": 21, "from": 50.82, "to": 52.67 },
     { "key": "ق", "glyph": "ق", "name": "Qaaf", "slug": "qaf", "item": 22, "from": 53.50, "to": 55.16 },

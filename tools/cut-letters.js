@@ -7,7 +7,8 @@
 //   node tools/cut-letters.js <recording.wav> <cuts.json> --site <version> [--use ya=ya-take1]
 //       one version into site/qaida/audio/<group>/, and the <group> list of site/qaida/audio/manifest.json
 //   node tools/cut-letters.js <recording.wav> <cuts.json> --site clean|clear|warm|studio|raw|custom
-//       [--hiss off|light|medium|strong] [--rate 44100|22050] [--settings '<json>'] [--out <folder>]
+//       [--hiss off|light|medium|strong] [--throat off|shorter|softer|both] [--rate 44100|22050] [--settings '<json>']
+//       [--out <folder>]
 //       a sound from the sound lab (tools/sound-lab.html), made by the same code (tools/voice-dsp.js) with the same
 //       numbers, so what the user picked by ear is what goes on the site. --settings is "Copy these settings" from the
 //       lab's Custom sound. --out writes the files there instead, and leaves the site and its manifest alone.
@@ -303,13 +304,16 @@ const CHAINS = new Set([...Object.keys(DSP.PRESETS), 'custom']);
 function labSettings(version) {
   const rate = Number(option('--rate') || 44100);
   if (![44100, 22050].includes(rate)) throw new Error('--rate is 44100 or 22050');
-  if (version === 'custom') return { ...JSON.parse(option('--settings') || '{}'), rate };
   if (version === 'raw') return { rate };
+  const throat = option('--throat') || 'off'; // ʿayn's creaky start; acts only on entries with "clearFrom"
+  if (!DSP.THROAT[throat]) throw new Error(`--throat is one of ${Object.keys(DSP.THROAT).join(', ')}`);
+  const th = DSP.THROAT[throat].settings;
+  if (version === 'custom') return { ...JSON.parse(option('--settings') || '{}'), ...th, rate };
   const hiss = option('--hiss') || 'light';
   if (!DSP.HISS[hiss]) throw new Error(`--hiss is one of ${Object.keys(DSP.HISS).join(', ')}`);
   const { label, note, ...preset } = DSP.PRESETS[version];
-  const { label: hissLabel, ...h } = DSP.HISS[hiss];
-  return { ...preset, ...h, rate };
+  const { label: hissLabel, note: hissNote, ...h } = DSP.HISS[hiss];
+  return { ...preset, ...h, ...th, rate };
 }
 // Each recording as the lab sees it: the channel, room noise, voice level, tone match, hum and room echo that
 // tools/audio-report.js measured; a recording it has not measured is measured here (no tone match, hum or echo then).
@@ -330,7 +334,7 @@ function labSourceOf(l) {
 function renderLab(version) {
   const settings = labSettings(version);
   return all.map((l) => {
-    const r = DSP.render(labSourceOf(l), { from: l.from, to: l.to, fadeIn: l.fadeIn, fadeOut: l.fadeOut }, settings);
+    const r = DSP.render(labSourceOf(l), { from: l.from, to: l.to, fadeIn: l.fadeIn, fadeOut: l.fadeOut, clearFrom: l.clearFrom }, settings);
     return { letter: l, samples: r.samples, rate: r.rate, hissDb: r.hissMaxDb || 0, limitDb: r.limitDb };
   });
 }

@@ -20,7 +20,7 @@
     {"key":"ض","glyph":"ضُ","name":"ḍu","slug":"dad","item":22,"from":37.86,"to":38.89},
     {"key":"ط","glyph":"طُ","name":"ṭu","slug":"tta","item":22,"from":39.56,"to":40.21},
     {"key":"ظ","glyph":"ظُ","name":"ẓu","slug":"zza","item":23,"from":40.79,"to":41.64,"hold":"The vowel lasts about 0.54 s, long for a paish."},
-    {"key":"ع","glyph":"عُ","name":"ʿu","slug":"ayn","item":24,"from":42.81,"to":43.63},
+    {"key":"ع","glyph":"عُ","name":"ʿu","slug":"ayn","item":24,"from":42.81,"to":43.63,"clearFrom":43.07},
     {"key":"غ","glyph":"غُ","name":"ghu","slug":"ghayn","item":25,"from":44.02,"to":44.97,"fadeOut":0.06},
     {"key":"ف","glyph":"فُ","name":"fu","slug":"fa","item":26,"from":45.71,"to":46.65},
     {"key":"ق","glyph":"قُ","name":"qu","slug":"qaf","item":27,"from":47.21,"to":47.83},

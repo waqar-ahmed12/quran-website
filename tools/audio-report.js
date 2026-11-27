@@ -258,9 +258,19 @@ for (const list of CUT_LISTS) {
       id: `${list.group}/${l.slug}`, group: list.group, groupTitle: list.title, key: l.key, glyph: l.glyph, name: l.name, slug: l.slug,
       source: l.source ? SOURCE_BY_FILE[l.source] : list.source, from: l.from, to: l.to,
       fadeIn: l.fadeIn ?? 0.015, fadeOut: l.fadeOut ?? 0.08, hold: l.hold || '', site: site ? `/site/qaida/audio/${site}` : null,
-      hissy: HISSY.has(l.key),
+      hissy: HISSY.has(l.key), clearFrom: Number.isFinite(l.clearFrom) ? l.clearFrom : null,
     });
   }
+}
+// Two takes of zabar's ʿa, which the site lacks: the end of "ʿAyn zabar ʿa" inside two 27 Nov spellings (only 50-60 ms
+// of creak there), found by the session "Audio hiss removal and engineering". For the ear.
+for (const [sid, from, to] of [['n27-0739', 42.7, 43.06], ['n27-0741', 34.93, 35.35]]) {
+  const t = sid.slice(4);
+  clips.push({
+    id: `candidates/ayn-${t}`, group: 'candidates', groupTitle: 'Candidates for zabar’s ʿa (missing on the site)', key: 'ع', glyph: 'عَ',
+    name: `ʿa, from ${t.slice(0, 2)}.${t.slice(2)}`, slug: `ayn-${t}`, source: sid, from, to, fadeIn: 0.02, fadeOut: 0.06, hold: '', site: null,
+    hissy: false, clearFrom: null,
+  });
 }
 
 // 27 Nov: every item from tools/segment-recording.js that is long enough to be a letter (clicks are left out).
@@ -278,7 +288,6 @@ for (const s of SOURCES.filter((x) => x.session === '27 Nov')) {
 // Each clip: its loudness on the vowel, length, voiced length, pitch and its slope, and how far its hiss rises over
 // the voice's usual level (the number the de-esser works on). Site clips: the same, measured on the file that is there.
 console.log(`measuring ${clips.length} clips...`);
-const hz = (L) => L.rate / L.analysis.n;
 for (const c of clips) {
   const L = loaded.get(c.source), rate = L.rate;
   const raw = L.signal.slice(Math.round(c.from * rate), Math.round(c.to * rate));
@@ -295,18 +304,11 @@ for (const c of clips) {
     const third = Math.max(2, Math.floor(voiced.length / 3));
     c.slopeSt = r1(semitones(D.median(voiced.slice(-third).map((p) => p.f0)), D.median(voiced.slice(0, third).map((p) => p.f0))));
   }
-  // hiss over the voice's usual level, in the de-esser's own units
-  const S = D.stftSetup(rate), spec = D.stft(raw, S), k0 = Math.ceil(3500 / hz(L)), k1 = Math.min(S.bins - 1, Math.floor(12000 / hz(L))), kv0 = Math.ceil(150 / hz(L)), kv1 = Math.floor(3500 / hz(L));
-  let hissOver = -99, hissMs = 0;
-  for (let t = 0; t < spec.T; t++) {
-    let sb = 0, vb = 0;
-    for (let k = k0; k <= k1; k++) { const i = t * S.bins + k; sb += spec.re[i] ** 2 + spec.im[i] ** 2; }
-    for (let k = kv0; k <= kv1; k++) { const i = t * S.bins + k; vb += spec.re[i] ** 2 + spec.im[i] ** 2; }
-    const sDb = D.powDb(sb), vDb = D.powDb(vb);
-    if (sDb - vDb > -6) { hissOver = Math.max(hissOver, sDb - L.analysis.vref); if (sDb > L.analysis.vref - 12) hissMs += (S.hop / rate) * 1000; }
-  }
-  c.hissOverDb = r1(hissOver);
-  c.hissMs = Math.round(hissMs);
+  // The hiss against the clip's own vowel, as the de-esser measures it (a natural s sits about 6-8 dB under).
+  const hiss = D.measureHiss(raw, rate);
+  c.hissVowelDb = r1(hiss.overVowelDb);
+  c.hissPeakDb = r1(hiss.peakOverVowelDb);
+  c.hissMs = Math.round(hiss.ms);
   if (c.site) {
     const f = D.parseWav(fs.readFileSync(path.join(ROOT, c.site)));
     const x = f.channels[0];
@@ -346,7 +348,7 @@ const markTemplates = [...markCuts.letters, ...(markCuts.alternates || [])].map(
 }));
 const NAMINGS = { a: ['zabar', 'fatha'], i: ['zair', 'kasra'], u: ['paish', 'damma'] };
 const files27 = {};
-for (const c of clips.filter((x) => x.source.startsWith('n27-'))) {
+for (const c of clips.filter((x) => x.group.startsWith('n27-'))) {
   const X = norm(mfOf(c.source, c.from, c.to), '27 Nov');
   const marks = {};
   for (const t of markTemplates) { const v = dtwAnywhere(t.frames, X); if (!(t.key in marks) || v < marks[t.key]) marks[t.key] = v; }
@@ -439,6 +441,12 @@ const rates = [...new Set(site.map((c) => c.siteRate))];
 add('info', `Site clips are ${rates.join(', ')} Hz: nothing above ${rates.map((r) => r / 2000).join(', ')} kHz survives, which is the top of an s. "Full" in the lab keeps 44.1 kHz.`);
 const abrupt = site.filter((c) => c.siteEdgeDb[0] > -24 || c.siteEdgeDb[1] > -30);
 if (abrupt.length) add('low', `${abrupt.length} site clips start or end loud (a fade under 5 ms of sound): ${abrupt.map((c) => c.id).join(', ')}.`, abrupt.map((c) => c.id));
+{
+  const hot = clips.filter((c) => !c.group.startsWith('n27-') && Number.isFinite(c.hissVowelDb) && c.hissVowelDb > -3).sort((a, b) => b.hissVowelDb - a.hissVowelDb);
+  if (hot.length) add('medium', `The hiss runs hot. Against its own vowel (K-weighted) a natural s sits about 6-8 dB under; here: ${hot.map((c) => `${c.id} ${c.hissVowelDb > 0 ? '+' : ''}${c.hissVowelDb}`).join(', ')} dB. "Ease the hiss" brings each one to the same place under its vowel.`, hot.map((c) => c.id));
+  const ayn = clips.filter((c) => Number.isFinite(c.clearFrom));
+  if (ayn.length) add('medium', `ʿAyn starts with creaky voice (the "throat action": slow, uneven pulses before the clear vowel): clear voice begins ${ayn.map((c) => `${Math.round((c.clearFrom - c.from) * 1000)} ms into ${c.id}`).join(', ')}. The lab's "ʿAyn throat" shortens or softens it; part of it is the letter itself and stays.`, ayn.map((c) => c.id));
+}
 // Pitch: a clip that rises at its end (sounds like a question) or sits far from the voice's usual pitch.
 for (const group of [...new Set(clips.map((c) => c.group))]) {
   const g = clips.filter((c) => c.group === group && Number.isFinite(c.f0));
@@ -453,9 +461,10 @@ for (const group of ['fatha', 'kasra', 'damma']) {
   const med = D.median(g.map((c) => c.voicedSec)), mad = D.median(g.map((c) => Math.abs(c.voicedSec - med)));
   for (const c of g) if (c.voicedSec > med + 3 * mad && c.voicedSec > med + 0.12) (c.flags = c.flags || []).push(`voiced ${c.voicedSec}s, long for a short vowel (group ${r2(med)}s)`);
 }
-// Hiss: the loudest s-sounds against the voice's usual level.
+// Hiss: an s hotter than 3 dB under its own vowel (natural speech: 6-8 under). ʿAyn: its creaky start.
 for (const c of clips) {
-  if (c.hissOverDb > 0) (c.flags = c.flags || []).push(`hiss ${c.hissOverDb} dB over a loud vowel`);
+  if (Number.isFinite(c.hissVowelDb) && c.hissVowelDb > -3) (c.flags = c.flags || []).push(`hiss ${c.hissVowelDb > 0 ? '+' : ''}${c.hissVowelDb} dB against its vowel (natural: 6-8 under)`);
+  if (Number.isFinite(c.clearFrom)) (c.flags = c.flags || []).push(`creaky start: clear voice ${Math.round((c.clearFrom - c.from) * 1000)} ms in`);
   if (c.site && Math.abs(c.siteSpeechLufs - siteMed) > 1.5) (c.flags = c.flags || []).push(`on the site ${r1(c.siteSpeechLufs - siteMed)} dB ${c.siteSpeechLufs > siteMed ? 'louder' : 'quieter'} than the middle`);
   if (c.peakDb > -0.5) (c.flags = c.flags || []).push(`peak ${c.peakDb} dBFS in the recording`);
 }

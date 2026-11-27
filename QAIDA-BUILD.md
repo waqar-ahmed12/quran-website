@@ -1365,6 +1365,23 @@ recommendations, and to building without a separate look at lessons 7–9 first 
 mushaf prints; does the halo sit on the wow (it behaves as Lesson 8's does, and at this size wraps most of the item);
 دَوْ standing apart; the walkthrough; the reading page. And the words — every one is Claude's candidate.
 
+### Step 10, 2026-11-27 (last) — the hiss set against each clip's own vowel, ʿayn's creaky start, zabar ʿa candidates
+
+*The user: "continue please".* Built in what the session "Audio hiss removal and engineering" measured (it studied
+only; this session edited). Full record: `docs/recordings/sound-quality.md`.
+- **The hiss easer is now level-based:** each s is brought to a set place against its own clip's vowel (K-weighted):
+  Light 2 dB under, Medium 5, Strong 8 (a natural s: 6–8 under; the teacher's sat up to 8 over). Gated to hiss centred
+  above 2.5 kHz in runs of 40 ms or more, and an even turn-down from 1.8 kHz, so the s keeps its shape. Checked: every
+  seen lands within about 1 dB of the others at each level; thaa, zaa, ḥaa, khaa, qaaf, kaaf, baa untouched.
+- **ʿAyn throat:** Off, Shorter (start 0.1 s before the clear voice), Softer (−6 dB on the creak), Both; `clearFrom` added
+  to the three ʿayn entries of the cut lists (letters 46.055, zair 48.03, paish 43.07 s). `--throat` in `cut-letters.js`.
+- **Candidates for zabar's missing ʿa** from 07.39 and 07.41, in the lab. 07.42 is probably retakes of za.
+- `tools/audio-report.js` measures the hiss the same way (flags and findings); the old site versions still come out
+  byte for byte the same.
+
+**Still the user's:** the picks in the lab (sound, hiss, ʿayn, quality), 07.39 or 07.41, the ʿa candidates.
+**Next:** apply the picks to the site's clips. Skills: `ui-ux-pro-max`, `full-output-enforcement` (step 10).
+
 ### Step 10, 2026-11-27 (later) — the sound measured for what is inconsistent, and a sound lab to pick by ear
 
 *The user: "work hard and look for any inconsistancies, like also give options to make the audio sound with more

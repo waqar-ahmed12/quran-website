@@ -19,7 +19,7 @@ as `27-nov-HHMM.m4a`; their original names are in `original-names.json` there. E
 |---|---|---|---|---|
 | 07.39 | 70.4 s | 29 | **a** | **zabar**, sure; the same pass as 07.41 |
 | 07.41 | 68.6 s | 30 | **a** | **zabar**, sure; the same pass as 07.39 (one is spare) |
-| 07.42 | 12.0 s | 3 | **a** | three items, closest to 07.43: fatha retakes? |
+| 07.42 | 12.0 s | 3 | **a** | three items, each opening with a hiss at 7–7.5 kHz: probably retakes of za (closest to 07.43) |
 | 07.43 | 58.7 s | 24 | **a** | **fatha**, probably |
 | 07.46 | 56.5 s | 26 | **i** | **zair**, sure |
 | 07.47 | 62.9 s | 21 | **i** | **kasra**, by elimination (differs from 07.46 as two names do) |
@@ -57,7 +57,8 @@ the sound options and the hiss easer; see [[docs/recordings/sound-quality|Sound 
 
 ## Next
 
-1. The user confirms each file's name by ear, picks 07.39 or 07.41, and says what 07.42 is.
+1. The user confirms each file's name by ear, picks 07.39 or 07.41, says what 07.42 is, and listens to the two
+   candidates for zabar's missing ʿa (07.39 about 42.70–43.06 s, 07.41 about 34.93–35.35 s; in the lab, "Candidates").
 2. Write a cut list per file (`<file>-cuts.json`, the 19 Nov format), splitting the run-together items.
 3. `node tools/cut-letters.js … --compare` for listening, then `--site gentle` into a new manifest group, and teach
    `audio.js` `spell` to prefer the whole clip. Checks: `tools/qaida-hijje-check.js`.

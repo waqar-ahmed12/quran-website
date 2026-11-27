@@ -23,9 +23,8 @@
     { key: 'hum', label: 'Hum notch', min: 0, max: 1, step: 1, fmt: (v) => (v ? 'on' : 'off') },
     { key: 'noise', label: 'Room noise down', min: 0, max: 24, step: 1, unit: ' dB' },
     { key: 'room', label: 'Room echo down', min: 0, max: 12, step: 1, unit: ' dB' },
-    { key: 'hiss', label: 'Hiss down, at most', min: 0, max: 16, step: 1, unit: ' dB' },
-    { key: 'hissOver', label: 'Hiss: where it starts (lower = sooner)', min: -16, max: 3, step: 1, unit: ' dB' },
-    { key: 'hissRatio', label: 'Hiss: how firmly', min: 1.5, max: 8, step: 0.5, fmt: (v) => `${v}:1` },
+    { key: 'hissOver', label: 'Hiss: where the s sits against its vowel', min: -12, max: 2, step: 1, unit: ' dB' },
+    { key: 'hiss', label: 'Hiss: the most it may come down', min: 0, max: 20, step: 1, unit: ' dB' },
     { key: 'warmth', label: 'Warmth (220 Hz)', min: -6, max: 4, step: 0.5, unit: ' dB' },
     { key: 'presence', label: 'Presence (3.8 kHz)', min: -4, max: 6, step: 0.5, unit: ' dB' },
     { key: 'air', label: 'Air (from 9 kHz)', min: -6, max: 4, step: 0.5, unit: ' dB' },
@@ -33,7 +32,7 @@
     { key: 'comp', label: 'Leveller', min: 1, max: 4, step: 0.5, fmt: (v) => (v > 1 ? `${v}:1` : 'off') },
   ];
   const tunable = (preset) => Object.fromEntries(SLIDERS.map((s) => [s.key, preset[s.key] ?? V.DEFAULTS[s.key]]));
-  const hissOf = (id) => { const { label, ...h } = V.HISS[id]; return h; };
+  const hissOf = (id) => { const { label, note, ...h } = V.HISS[id]; return h; };
 
   // Per-viewer conveniences only: the chosen sound, the picks. Storage can be missing or blocked; the page works without it.
   const store = {
@@ -44,13 +43,13 @@
   const state = {
     option: OPTIONS.some((o) => o.id === saved.option) ? saved.option : 'clean',
     hiss: V.HISS[saved.hiss] ? saved.hiss : 'light',
-    throat: 'off',
+    throat: V.THROAT && V.THROAT[saved.throat] ? saved.throat : 'off',
     quality: QUALITY[saved.quality] ? saved.quality : 'full',
     custom: { ...tunable(V.PRESETS.clear), ...hissOf('light'), ...(saved.custom || {}) },
     filter: saved.filter || 'hissy',
     blind: false, order: OPTIONS.map((o) => o.id), selected: null,
   };
-  const persist = () => store.set('sound-lab-state-v1', { option: state.option, hiss: state.hiss, quality: state.quality, custom: state.custom, filter: state.filter });
+  const persist = () => store.set('sound-lab-state-v1', { option: state.option, hiss: state.hiss, throat: state.throat, quality: state.quality, custom: state.custom, filter: state.filter });
   let picks = store.get('sound-lab-picks-v1', {});
 
   const $ = (id) => document.getElementById(id);
@@ -96,7 +95,7 @@
   function settingsFor(optionId) {
     const rate = QUALITY[state.quality].rate;
     if (optionId === 'raw') return { rate };
-    if (optionId === 'custom') return { ...state.custom, rate };
+    if (optionId === 'custom') return { ...state.custom, ...throatSettings(), rate };
     const { label, note, ...params } = V.PRESETS[optionId];
     return { ...params, ...hissOf(state.hiss), ...throatSettings(), rate };
   }
@@ -189,7 +188,7 @@
   function pickText(p) {
     const o = OPTIONS.find((x) => x.id === p.option);
     const parts = [o ? o.label : p.option];
-    if (p.option !== 'raw' && p.option !== 'site') parts.push(`hiss ${p.option === 'custom' ? `${p.custom.hiss} dB from ${p.custom.hissOver}` : p.hiss}`);
+    if (p.option !== 'raw' && p.option !== 'site') parts.push(`hiss ${p.option === 'custom' ? `to ${p.custom.hissOver} dB, at most ${p.custom.hiss} down` : p.hiss}`);
     if (p.throat && p.throat !== 'off') parts.push(`throat ${p.throat}`);
     if (p.option !== 'site') parts.push(QUALITY[p.quality].label);
     return parts.join(' · ');
@@ -224,12 +223,13 @@
     $('preset-note').textContent = state.blind ? 'Blind test: the names are hidden. Pick what you like, then show the names.' : o.note;
     const fixed = state.option === 'raw' || state.option === 'site';
     const hb = $('hiss');
-    hb.replaceChildren(...Object.entries(V.HISS).map(([id, h]) => el('button', { type: 'button', 'aria-pressed': String(state.hiss === id), disabled: fixed,
+    hb.replaceChildren(...Object.entries(V.HISS).map(([id, h]) => el('button', { type: 'button', 'aria-pressed': String(state.hiss === id), disabled: fixed, title: h.note || '',
       onclick: () => { state.hiss = id; if (state.option === 'custom') { Object.assign(state.custom, hissOf(id)); drawSliders(); } persist(); drawOptions(); replay(); } }, h.label)));
     const tb = $('throat');
     if (V.THROAT) {
       tb.replaceChildren(...Object.entries(V.THROAT).map(([id, t]) => el('button', { type: 'button', 'aria-pressed': String(state.throat === id), disabled: fixed,
-        title: t.note || '', onclick: () => { state.throat = id; drawOptions(); replay(); } }, t.label)));
+        title: t.note || '', onclick: () => { state.throat = id; persist(); drawOptions(); replay(); } }, t.label)),
+        el('span', { class: 'note' }, 'Acts on the ʿayn clips only (filter “ʿAyn”).'));
     } else {
       tb.replaceChildren(el('button', { type: 'button', 'aria-pressed': 'true', disabled: true }, 'Off'),
         el('span', { class: 'note' }, 'Being measured in your other session; it arrives here as soon as it is ready.'));
@@ -254,12 +254,14 @@
   }
 
   // ------------------------------------------------------------------------------------------------------ the clips
-  const isNov27 = (c) => c.source.startsWith('n27-');
-  const isHissy = (c) => (isNov27(c) ? c.hissOverDb > -4 : c.hissy);
+  const isNov27 = (c) => c.group.startsWith('n27-');
+  const hotter = (c, db) => Number.isFinite(c.hissVowelDb) && c.hissVowelDb > db;
+  const isHissy = (c) => (isNov27(c) ? hotter(c, -4) : c.hissy || hotter(c, -3));
   const FILTERS = () => {
     const groups = [...new Set(clips.map((c) => c.group))];
     return [
       ['hissy', 'Hissy (s, sh, z…)', isHissy],
+      ['ayn', 'ʿAyn', (c) => c.key === 'ع'],
       ['flagged', 'Flagged', (c) => (c.flags && c.flags.length) || c.hold],
       ['all', 'All', () => true],
       ...groups.map((g) => [g, clips.find((c) => c.group === g).groupTitle, (c) => c.group === g]),
@@ -284,7 +286,7 @@
       const chips = [];
       if (c.hold) chips.push(el('span', { class: 'chip bad', title: c.hold }, 'held off the site'));
       if (!c.site && !isNov27(c)) chips.push(el('span', { class: 'chip' }, 'not on the site'));
-      for (const f of c.flags || []) chips.push(el('span', { class: /hiss|louder|quieter|peak/.test(f) ? 'chip warn' : 'chip' }, f));
+      for (const f of c.flags || []) chips.push(el('span', { class: /hiss|louder|quieter|peak|creaky/.test(f) ? 'chip warn' : 'chip' }, f));
       const glyph = isNov27(c) ? String(c.item) : c.glyph;
       const row = el('li', { class: `clip${state.selected === c.id ? ' selected' : ''}`, 'data-clip': c.id },
         el('div', { class: 'glyph', lang: isNov27(c) ? null : 'ar', dir: isNov27(c) ? null : 'rtl' }, glyph),
