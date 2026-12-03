@@ -19,7 +19,8 @@ export async function startTest({ config = {}, extraRoutes = [] } = {}) {
     dev: false,
     ...config,
     rateLimit: {
-      perMinute: 1000, enquiriesPerHour: 1000, linksPerHourPerAddress: 1000, linksPerHourPerEmail: 1000, ...config.rateLimit,
+      perMinute: 1000, enquiriesPerHour: 1000, linksPerHourPerAddress: 1000, linksPerHourPerEmail: 1000,
+      eventBatchesPerMinute: 1000, ...config.rateLimit,
     },
   }, { extraRoutes });
   return { ...app, call: (path, init) => fetch(app.url + path, init) };

@@ -16,7 +16,7 @@ argue the same question again in six months.
 | 3 | [[docs/architecture/decisions/0003-local-first\|Local first; accounts are optional]] | accepted | 2026-10-08 |
 | 4 | [[docs/architecture/decisions/0004-node-zero-dependency-api\|The API is Node 24 with no dependencies]] | accepted | 2026-10-08 |
 | 5 | [[docs/architecture/decisions/0005-sqlite\|SQLite is the database]] | accepted | 2026-10-08 |
-| 6 | [[docs/architecture/decisions/0006-progress-event-log\|Progress syncs as an append-only log of events]] | proposed | 2026-10-08 |
+| 6 | [[docs/architecture/decisions/0006-progress-event-log\|Progress syncs as an append-only log of events]] | accepted | 2026-10-08 |
 | 7 | [[docs/architecture/decisions/0007-email-link-sign-in\|Sign in with an emailed link, not a password]] | accepted | 2026-10-08 |
 | 8 | [[docs/architecture/decisions/0008-adults-hold-accounts\|Adults hold accounts; children are learner profiles]] | accepted | 2026-10-08 |
 | 9 | [[docs/architecture/decisions/0009-hosting\|Netlify for the pages, Fly.io for the API]] | proposed | 2026-10-08 |

@@ -43,7 +43,7 @@
     { "id": "bD", "type": "text", "color": "4", "x": 740, "y": 840, "width": 320, "height": 180,
       "text": "### D · Accounts\n`account/`: sign-in links, learners, download or delete my data.\n\n**Built 3 Dec.**" },
     { "id": "bE", "type": "text", "color": "3", "x": 1100, "y": 840, "width": 320, "height": 180,
-      "text": "### E · Progress sync\nPractise offline; the totals match on another device.\n\n**Designed.**" },
+      "text": "### E · Progress sync\nPractise offline; the totals match on another device.\n\n**Server half built 3 Dec.** The Qaida's half waits for your look." },
     { "id": "bF", "type": "text", "color": "3", "x": 1460, "y": 840, "width": 320, "height": 180,
       "text": "### F · Teacher dashboard\nInvite codes, the student list, the letters each student misses.\n\n**Designed.**" },
     { "id": "bG", "type": "text", "color": "3", "x": 1820, "y": 840, "width": 320, "height": 180,

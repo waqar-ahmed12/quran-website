@@ -1,6 +1,6 @@
 ---
 tags: [architecture, sync]
-status: planned
+status: building
 ---
 # 6. Progress sync
 

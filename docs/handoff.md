@@ -21,7 +21,9 @@ The repo is public: nothing private belongs in this file.
   provider comes with the domain, phase G). Every line on the contact page has its text field (`words-options.js`).
 - **Phase D is built too:** `site/account/`: sign in with an emailed link (printed in the terminal locally), learners,
   "Download my data", "Delete my account". Nothing links to it yet (the user's call, once phase E syncs progress).
-- **Next in the backend:** phase E, progress sync (the outbox in `shell.js`: every lesson check must pass unchanged).
+- **Phase E's server half is built:** progress events in, totals out (`server/modules/progress/`), every rule of the
+  sync note tested. **Next:** the Qaida's half (the outbox in `shell.js`, `sync.js`, linking a device on the Qaida
+  home): it touches every lesson, so it waits for the user's look; every lesson check must pass unchanged.
 - Map of everything: [[docs/roadmap.canvas|the road map board]].
 
 ## 2026-11-27: one workspace again, on the new PC

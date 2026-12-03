@@ -1,7 +1,7 @@
 ---
 tags: [architecture, adr]
 adr: 6
-status: proposed
+status: accepted
 date: 2026-10-08
 ---
 # ADR-0006: Progress syncs as an append-only log of events
@@ -10,7 +10,7 @@ date: 2026-10-08
 the tables are in [[docs/architecture/04-data-model|Data model]]
 
 ## Status
-Proposed, waiting for your yes.
+Accepted on 2026-12-03. The user handed the choice to Claude ("pick a placeholder and start building"), and the server half of phase E of the roadmap is built on it.
 
 ## Context
 - A learner may practise on a phone and a laptop, both offline at times. Their work must combine, not overwrite.

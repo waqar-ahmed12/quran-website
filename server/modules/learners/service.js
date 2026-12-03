@@ -18,6 +18,12 @@ const toLearner = (row) => ({
 
 export const listLearners = (db, accountId) => repo.list(db, accountId).map(toLearner);
 
+// The learner, if it is this account's; null otherwise (the caller answers 404).
+export function findLearner(db, accountId, id) {
+  const row = repo.get(db, accountId, id);
+  return row ? toLearner(row) : null;
+}
+
 export function addLearner(db, accountId, fields) {
   return transaction(db, () => {
     if (repo.count(db, accountId) >= MAX_LEARNERS) {

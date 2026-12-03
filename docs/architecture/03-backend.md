@@ -12,8 +12,8 @@ endpoints in [[docs/architecture/05-api|API]]
 ([[docs/architecture/decisions/0004-node-zero-dependency-api|ADR-0004]]). It is a **modular monolith**: one program to
 deploy, split inside into feature modules with clear edges. **Built so far (phases B to D, 2026-12-03):** `main.js`,
 `config.js`, `dev-site.js` (the pages beside the API with `--dev`), `http/` (with `cookies.js`), `db/` with
-`0001_init.sql`, `modules/` `enquiries`, `auth`, `learners` and `privacy`, `mail/mailer.js` (the `console` sender only),
-`jobs.js` and `test/`. `progress` and `teach` come with the phases of the [[docs/architecture/10-roadmap|roadmap]] that need them. Run it with `node server/main.js --dev`, then
+`0001_init.sql`, `modules/` `enquiries`, `auth`, `learners`, `privacy` and `progress`, `mail/mailer.js` (the `console` sender only),
+`jobs.js` and `test/`. `teach` comes with the phase of the [[docs/architecture/10-roadmap|roadmap]] that need them. Run it with `node server/main.js --dev`, then
 `http://localhost:8780/`.
 
 ## Why there is a backend at all

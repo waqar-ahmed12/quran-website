@@ -23,15 +23,17 @@ import { authenticate, authRoutes } from './modules/auth/routes.js';
 import { enquiryRoutes } from './modules/enquiries/routes.js';
 import { learnerRoutes } from './modules/learners/routes.js';
 import { privacyRoutes } from './modules/privacy/routes.js';
+import { progressRoutes } from './modules/progress/routes.js';
 
 const { version } = JSON.parse(fs.readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
 
-// Every route, by module. Each module adds its own as it is built (phase E: progress; F: teach).
+// Every route, by module. Each module adds its own as it is built (phase F: teach).
 const routesFor = (config) => [
   { method: 'GET', path: '/api/v1/health', handler: health },
   ...enquiryRoutes(config),
   ...authRoutes(config),
   ...learnerRoutes(),
+  ...progressRoutes(config),
   ...privacyRoutes(),
 ];
 
