@@ -56,6 +56,7 @@
        top is chosen. -->
   <script src="top-options.js" defer></script>
   <script src="footer.js" defer></script>
+  <script src="enquiry.js" defer></script>
   <!-- TEMPORARY, local preview only: options and text fields for the bottom of the page. Delete this line and
        footer-options.js once the bottom is chosen. -->
   <script src="footer-options.js" defer></script>
@@ -212,32 +213,34 @@
             </svg>
             <span>Message on WhatsApp</span>
           </a>
-          <a class="email-page" href="#contact-page">Send an email</a>
+          <a class="email-page" href="contact.html">Send an email</a>
           <button class="button show-form" type="button" aria-controls="enquiry" aria-expanded="false">Send an email instead</button>
         </div>
         <p class="or">or send an email</p>
-        <!-- footer.js checks the fields and sends. The messages it shows are the data- attributes here. -->
-        <form class="enquiry" id="enquiry" novalidate
+        <!-- enquiry.js checks the fields and sends them to the site's API. The messages it shows are the data- attributes
+             here. -->
+        <form class="enquiry" id="enquiry" action="/api/v1/enquiries" novalidate
               data-sending="Sending…"
               data-sent="Thank you. Your message has been sent."
               data-failed="Your message didn’t send. Please try again, or message me on WhatsApp."
-              data-standin="Stand-in form: it isn’t connected to email yet, so nothing was sent.">
+              data-standin="Stand-in form: it isn’t connected to email yet, so nothing was sent."
+              data-busy="You’ve sent a few messages already. Please wait a while, or message me on WhatsApp.">
           <div class="field">
             <label for="enquiry-name">Your name</label>
-            <input id="enquiry-name" name="name" type="text" autocomplete="name" required
+            <input id="enquiry-name" name="name" type="text" autocomplete="name" maxlength="80" required
                    aria-describedby="enquiry-name-error" data-missing="Please add your name.">
             <p class="error" id="enquiry-name-error" hidden></p>
           </div>
           <div class="field">
             <label for="enquiry-email">Email</label>
-            <input id="enquiry-email" name="email" type="email" autocomplete="email" spellcheck="false" autocapitalize="off" required
+            <input id="enquiry-email" name="email" type="email" autocomplete="email" spellcheck="false" autocapitalize="off" maxlength="254" required
                    aria-describedby="enquiry-email-error" data-missing="Please add your email, so I can reply."
                    data-invalid="That email doesn’t look complete. Check it’s written like name@example.com.">
             <p class="error" id="enquiry-email-error" hidden></p>
           </div>
           <div class="field">
             <label for="enquiry-message">Message</label>
-            <textarea id="enquiry-message" name="message" rows="4" required
+            <textarea id="enquiry-message" name="message" rows="4" maxlength="4000" required
                       aria-describedby="enquiry-message-error" data-missing="Please write a short message."></textarea>
             <p class="error" id="enquiry-message-error" hidden></p>
           </div>

@@ -40,18 +40,28 @@ test('SQL is never built from a template string', () => {
 });
 
 test('online, a missing setting stops the start and says which', () => {
-  assert.throws(() => loadConfig({}), (err) => ['PORT', 'DATABASE_PATH', 'PUBLIC_ORIGIN']
+  assert.throws(() => loadConfig({}), (err) => ['PORT', 'DATABASE_PATH', 'PUBLIC_ORIGIN', 'TEACHER_EMAIL', 'MAIL_PROVIDER']
     .every((name) => err.message.includes(`${name} is not set`)));
-  const base = { PORT: '8080', DATABASE_PATH: '/data/app.db' };
-  assert.throws(() => loadConfig({ ...base, PUBLIC_ORIGIN: 'https://alif-to-ayah.example/' }), /PUBLIC_ORIGIN must be an origin/);
-  assert.throws(() => loadConfig({ ...base, PORT: 'eighty', PUBLIC_ORIGIN: 'https://alif-to-ayah.example' }), /PORT must be/);
-  assert.throws(() => loadConfig({ ...base, PUBLIC_ORIGIN: 'https://alif-to-ayah.example', LOG_LEVEL: 'loud' }), /LOG_LEVEL/);
+  const full = {
+    PORT: '8080', DATABASE_PATH: '/data/app.db', PUBLIC_ORIGIN: 'https://alif-to-ayah.example',
+    TEACHER_EMAIL: 'teacher@alif-to-ayah.example', MAIL_PROVIDER: 'console',
+  };
+  const only = (env, pattern) => assert.throws(() => loadConfig(env), (err) => pattern.test(err.message)
+    && !/is not set/.test(err.message));
+  only({ ...full, PUBLIC_ORIGIN: 'https://alif-to-ayah.example/' }, /PUBLIC_ORIGIN must be an origin/);
+  only({ ...full, PORT: 'eighty' }, /PORT must be/);
+  only({ ...full, LOG_LEVEL: 'loud' }, /LOG_LEVEL/);
+  only({ ...full, TEACHER_EMAIL: 'teacher' }, /TEACHER_EMAIL must be an email address/);
+  only({ ...full, MAIL_PROVIDER: 'carrier-pigeon' }, /isn't built yet/);
+  // Until phase G builds a real sender, a full online set stops on this alone: 'console' would put addresses in the log.
+  assert.throws(() => loadConfig(full),
+    (err) => err.message.startsWith('Cannot start: MAIL_PROVIDER "console" prints mail to the log, so it is for --dev only'));
 });
 
-test('a full set of settings is taken as given; --dev fills in the local ones', () => {
-  const online = loadConfig({ PORT: '8080', DATABASE_PATH: '/data/app.db', PUBLIC_ORIGIN: 'https://alif-to-ayah.example' });
-  assert.deepEqual([online.port, online.host, online.logLevel, online.dev], [8080, '0.0.0.0', 'info', false]);
+test('--dev fills in the local settings', () => {
   const dev = loadConfig({}, { dev: true });
-  assert.deepEqual([dev.port, dev.host, dev.publicOrigin, dev.logLevel], [8780, '127.0.0.1', 'http://localhost:8780', 'debug']);
+  assert.deepEqual([dev.port, dev.host, dev.publicOrigin, dev.logLevel, dev.mail.provider],
+    [8780, '127.0.0.1', 'http://localhost:8780', 'debug', 'console']);
   assert.match(dev.databasePath, /server[\\/]data[\\/]dev\.db$/);
+  assert.equal(loadConfig({ PORT: '9000' }, { dev: true }).publicOrigin, 'http://localhost:9000');
 });

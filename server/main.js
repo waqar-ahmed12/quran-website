@@ -17,12 +17,16 @@ import { openDatabase } from './db/database.js';
 import { migrate } from './db/migrate.js';
 import { createPipeline } from './http/pipeline.js';
 import { createRouter } from './http/router.js';
+import { createMailer } from './mail/mailer.js';
+import { enquiryRoutes } from './modules/enquiries/routes.js';
 
 const { version } = JSON.parse(fs.readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
-export const API = '/api/v1';
 
-// Each module adds its routes here as it is built (phase C: enquiries; D: sign-in and learners; …).
-const routes = [{ method: 'GET', path: `${API}/health`, handler: health }];
+// Every route, by module. Each module adds its own as it is built (phase D: sign-in and learners; …).
+const routesFor = (config) => [
+  { method: 'GET', path: '/api/v1/health', handler: health },
+  ...enquiryRoutes(config),
+];
 
 // Is the server up, and can it read its database? The uptime monitor asks this every minute (phase G).
 function health({ db }) {
@@ -55,8 +59,9 @@ export async function start(config, { extraRoutes = [] } = {}) {
   }
 
   const log = createLog(config.logLevel);
-  const router = createRouter([...routes, ...extraRoutes]);
-  const api = createPipeline({ router, config, log, context: { db, config, log } });
+  const mailer = createMailer(config.mail, { quiet: config.logLevel === 'silent' });
+  const router = createRouter([...routesFor(config), ...extraRoutes]);
+  const api = createPipeline({ router, config, log, context: { db, config, log, mailer } });
   const server = http.createServer(config.dev ? (await import('./dev-site.js')).devHandler(api) : api);
   await new Promise((resolve, reject) => {
     server.once('error', reject);
@@ -83,7 +88,7 @@ export async function start(config, { extraRoutes = [] } = {}) {
     });
     setTimeout(() => server.closeAllConnections(), 10_000).unref();
   }));
-  return { server, db, url, close };
+  return { server, db, mailer, url, close };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

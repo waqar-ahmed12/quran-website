@@ -1,7 +1,7 @@
 ---
 tags: [architecture, adr]
 adr: 10
-status: proposed
+status: accepted
 date: 2026-10-08
 ---
 # ADR-0010: Enquiries go to our own API, not a form service
@@ -10,7 +10,7 @@ date: 2026-10-08
 [[docs/architecture/10-roadmap|roadmap]]
 
 ## Status
-Proposed, waiting for your yes.
+Accepted on 2026-12-03. The user handed the choice to Claude ("pick a placeholder and start building"), and phase C of the roadmap is built on it.
 
 ## Context
 - The landing page's form posts to the form's `action`, which isn't set yet. [[WEBSITE-BUILD]] §7 suggested Formspree,

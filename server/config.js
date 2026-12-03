@@ -8,12 +8,15 @@
 //                  dev: http://localhost:8780. The site's name isn't chosen yet, so the notes use the placeholder
 //                  https://alif-to-ayah.example; the real name is this one setting.
 //   LOG_LEVEL      debug, info, error or silent                       dev: debug, else info
-//
-// Phase C adds TEACHER_EMAIL and the MAIL_ settings, with the first email.
+//   TEACHER_EMAIL  gets an alert for each enquiry                     dev: teacher@alif-to-ayah.example
+//   MAIL_PROVIDER  how mail goes out. Only 'console' is built: it prints the mail on this PC, so it is allowed with
+//                  --dev only (an email address must never reach a host's log). The real provider comes in phase G,
+//                  with MAIL_FROM and MAIL_API_KEY.                   dev: console
 
 import { fileURLToPath } from 'node:url';
 
 const LEVELS = ['debug', 'info', 'error', 'silent'];
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function loadConfig(env = process.env, { dev = false } = {}) {
   const port = env.PORT ?? (dev ? '8780' : undefined);
@@ -23,8 +26,10 @@ export function loadConfig(env = process.env, { dev = false } = {}) {
     databasePath: env.DATABASE_PATH ?? (dev ? fileURLToPath(new URL('./data/dev.db', import.meta.url)) : undefined),
     publicOrigin: env.PUBLIC_ORIGIN ?? (dev ? `http://localhost:${port}` : undefined),
     logLevel: env.LOG_LEVEL ?? (dev ? 'debug' : 'info'),
+    teacherEmail: env.TEACHER_EMAIL ?? (dev ? 'teacher@alif-to-ayah.example' : undefined),
+    mail: { provider: env.MAIL_PROVIDER ?? (dev ? 'console' : undefined) },
     dev,
-    rateLimit: { perMinute: 300 },
+    rateLimit: { perMinute: 300, enquiriesPerHour: 5 },
   };
 
   const wrong = [];
@@ -36,6 +41,12 @@ export function loadConfig(env = process.env, { dev = false } = {}) {
     wrong.push(`PUBLIC_ORIGIN must be an origin such as https://alif-to-ayah.example (no path, no slash at the end)`);
   }
   if (!LEVELS.includes(config.logLevel)) wrong.push(`LOG_LEVEL must be one of ${LEVELS.join(', ')}`);
+  if (!config.teacherEmail) wrong.push('TEACHER_EMAIL is not set');
+  else if (!EMAIL.test(config.teacherEmail)) wrong.push('TEACHER_EMAIL must be an email address');
+  const { provider } = config.mail;
+  if (!provider) wrong.push('MAIL_PROVIDER is not set');
+  else if (provider !== 'console') wrong.push(`MAIL_PROVIDER "${provider}" isn't built yet: only "console" is, until phase G`);
+  else if (!dev) wrong.push('MAIL_PROVIDER "console" prints mail to the log, so it is for --dev only (phase G adds a real one)');
   if (wrong.length) throw new Error(`Cannot start: ${wrong.join('; ')}.`);
   return config;
 }

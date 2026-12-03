@@ -3,7 +3,8 @@
 #
 # Content-Security-Policy: the site loads nothing from anywhere else. Its script-src hashes allow the pages' inline
 # <script>s (the theme, set before the page draws): after editing one, run  node tools/csp-hashes.js
-# When the contact form is connected, add the form service's address to connect-src and form-action.
+# The contact form sends to the site's own API on the same origin (/api/v1/enquiries, ADR-0010), so connect-src 'self'
+# already allows it: nothing to add here.
 #
 # X-Robots-Tag: noindex keeps search engines away while the site is unfinished. Delete that line at launch.
 

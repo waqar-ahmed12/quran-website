@@ -1,0 +1,115 @@
+/* The contact page. It reuses the landing page's footer (styles.css: .footer, .footer-inner, .enquiry, .field,
+   .footer-base), so this file holds only what that page doesn't have: the way back, the choice of who the lessons are
+   for, the hint under a field, and the hidden bot trap. */
+
+.contact-page {
+  border-top: 0; /* the landing page's footer line is where it meets the ending; here it would be the top of the page */
+  padding-top: clamp(2rem, 6vw, 5rem);
+}
+
+.contact-page .enquiry {
+  margin-top: 0;
+}
+
+/* The way home, small and above the heading. 44px tall to tap. */
+.back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-bottom: 1.5rem;
+  font-size: 0.875rem;
+  letter-spacing: 0.04em;
+  color: var(--color-muted-foreground);
+  text-decoration: none;
+}
+
+.back::before {
+  content: '←';
+  margin-right: 0.5rem;
+}
+
+.back:hover {
+  color: var(--color-accent);
+}
+
+.back:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Who the lessons are for: three choices as outlined pills, the chosen one in gold. */
+.choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choice legend {
+  width: 100%;
+  margin-bottom: 0.5rem;
+  padding: 0;
+  font-size: 0.8125rem;
+  letter-spacing: 0.04em;
+  color: var(--color-muted-foreground);
+}
+
+.choice label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 1px solid rgb(var(--rgb-foreground) / 0.16);
+  border-radius: 999px;
+  font-weight: 300;
+  cursor: pointer;
+  transition: border-color 200ms ease, color 200ms ease;
+}
+
+.choice label:hover {
+  border-color: rgb(var(--rgb-foreground) / 0.3);
+}
+
+/* styles.css's `.field input` makes every input a full-width text box: not these. */
+.choice input[type='radio'] {
+  width: 1rem;
+  height: 1rem;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--color-accent);
+}
+
+.choice label:has(:checked) {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.choice label:has(:focus-visible) {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.field input::placeholder {
+  color: var(--color-muted-foreground);
+  opacity: 0.7;
+}
+
+.hint {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--color-muted-foreground);
+}
+
+/* Off the screen rather than display: none, which some bots read as "skip this one". */
+.trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}

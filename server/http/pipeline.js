@@ -104,19 +104,19 @@ function readJson(req) {
   });
 }
 
-// Requests per address per minute, kept in memory (05-api.md, "Rate limits"): one process, so no shared store is
-// needed. Returns 0, or the seconds to wait.
-function rateLimiter(perMinute) {
+// At most `max` per key (an address) in each window, kept in memory (05-api.md, "Rate limits"): one process, so no
+// shared store is needed. Each call counts one and returns 0, or the seconds to wait.
+export function rateLimiter(max, windowMs = 60_000) {
   const windows = new Map();
   return (key) => {
     const now = Date.now();
     let window = windows.get(key);
     if (!window || window.resetAt <= now) {
       if (windows.size > 10_000) for (const [k, w] of windows) if (w.resetAt <= now) windows.delete(k);
-      window = { count: 0, resetAt: now + 60_000 };
+      window = { count: 0, resetAt: now + windowMs };
       windows.set(key, window);
     }
     window.count += 1;
-    return window.count > perMinute ? Math.ceil((window.resetAt - now) / 1000) : 0;
+    return window.count > max ? Math.ceil((window.resetAt - now) / 1000) : 0;
   };
 }

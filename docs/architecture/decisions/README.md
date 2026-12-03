@@ -20,7 +20,7 @@ argue the same question again in six months.
 | 7 | [[docs/architecture/decisions/0007-email-link-sign-in\|Sign in with an emailed link, not a password]] | proposed | 2026-10-08 |
 | 8 | [[docs/architecture/decisions/0008-adults-hold-accounts\|Adults hold accounts; children are learner profiles]] | proposed | 2026-10-08 |
 | 9 | [[docs/architecture/decisions/0009-hosting\|Netlify for the pages, Fly.io for the API]] | proposed | 2026-10-08 |
-| 10 | [[docs/architecture/decisions/0010-own-enquiry-endpoint\|Enquiries go to our own API]] | proposed | 2026-10-08 |
+| 10 | [[docs/architecture/decisions/0010-own-enquiry-endpoint\|Enquiries go to our own API]] | accepted | 2026-10-08 |
 | 11 | [[docs/architecture/decisions/0011-voice-to-teacher-gated\|A learner's voice reaches the teacher only by a separate decision]] | **needs your decision** | 2026-10-08 |
 
 The same list as a live table, built by Obsidian from each record's `status:` and `date:` properties:

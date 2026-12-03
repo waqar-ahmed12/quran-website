@@ -59,7 +59,7 @@
     addText(label, el.textContent, (v) => (el.textContent = v));
   }
 
-  // The form's messages are data- attributes that footer.js reads when it needs them.
+  // The form's messages are data- attributes that enquiry.js reads when it needs them.
   // [the field's name, the element, the data- attribute]
   const MESSAGES = [
     ['Name left empty', '#enquiry-name', 'missing'],
@@ -69,6 +69,7 @@
     ['While sending', '.enquiry', 'sending'],
     ['Sent', '.enquiry', 'sent'],
     ['Didn’t send', '.enquiry', 'failed'],
+    ['Too many sent', '.enquiry', 'busy'],
     ['Not connected yet', '.enquiry', 'standin'],
   ];
   const status = $('.status');

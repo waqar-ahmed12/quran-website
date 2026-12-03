@@ -13,9 +13,11 @@ export async function startTest({ config = {}, extraRoutes = [] } = {}) {
     databasePath: ':memory:',
     publicOrigin: ORIGIN,
     logLevel: 'silent',
+    teacherEmail: 'teacher@site.test',
+    mail: { provider: 'console' },
     dev: false,
-    rateLimit: { perMinute: 1000 },
     ...config,
+    rateLimit: { perMinute: 1000, enquiriesPerHour: 1000, ...config.rateLimit },
   }, { extraRoutes });
   return { ...app, call: (path, init) => fetch(app.url + path, init) };
 }

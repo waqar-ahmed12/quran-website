@@ -1,0 +1,124 @@
+<!doctype html>
+<!-- The contact page (WEBSITE-BUILD.md §7, phase 5: "a contact page of its own"; built 2026-12-03 with backend phase C).
+     The form sends to the site's own API, POST /api/v1/enquiries (ADR-0010), through enquiry.js, the same script as
+     the landing page's footer form. Its layout is the landing page's footer: the words on the left, the form on the
+     right, one above the other on a phone. Every line has its text field in the options panel (contact-options.js). -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ask about lessons · Alif to Ayah</title>
+  <meta name="description" content="Ask about one-to-one Qur’an lessons online: reading from the first letter, Tajweed and Hifz, for children and adults.">
+  <meta name="theme-color" content="#1F1A18">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231F1A18'/><path d='M8 7v18c3-2 6-2 8 0 2-2 5-2 8 0V7c-3-2-6-2-8 0-2-2-5-2-8 0z' fill='none' stroke='%23C9A046' stroke-width='2' stroke-linejoin='round'/><line x1='16' y1='7' x2='16' y2='25' stroke='%23C9A046' stroke-width='1.5'/></svg>">
+  <!-- Light or dark before the page draws: the choice made on the home page (same site, same storage), otherwise
+       dark. The same script as the Qaida's, so the same hash in site/_headers allows it. -->
+  <script>
+    try {
+      document.documentElement.dataset.theme = localStorage.getItem('theme') === 'light' ? 'light' : 'dark';
+    } catch {
+      document.documentElement.dataset.theme = 'dark';
+    }
+  </script>
+  <link rel="preload" href="fonts/jost-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/cinzel-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <script src="prefetch.js" defer></script>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="contact.css">
+  <script src="enquiry.js" defer></script>
+  <!-- TEMPORARY, local preview only: a text field for every line. Delete this line and contact-options.js once the
+       words are chosen. -->
+  <script src="contact-options.js" defer></script>
+</head>
+<body>
+  <div class="footer contact-page">
+    <main class="footer-inner">
+      <section class="about" aria-labelledby="contact-title">
+        <a class="back" href="./" data-words="Back link">Back to the home page</a>
+        <p class="label" data-words="Small heading">Contact</p>
+        <h1 class="lead" id="contact-title" data-words="Heading">Ask about lessons</h1>
+        <p class="intro" data-words="Line under the heading">Tell me who the lessons are for and where you’d like to start. I’ll reply by email.</p>
+      </section>
+
+      <section class="contact" aria-label="Your message">
+        <form class="enquiry" id="enquiry" action="/api/v1/enquiries" novalidate
+              data-sending="Sending…"
+              data-sent="Thank you. Your message has been sent, and I’ll reply by email."
+              data-failed="Your message didn’t send. Please try again in a moment."
+              data-standin="Stand-in form: it isn’t connected to email yet, so nothing was sent."
+              data-busy="You’ve sent a few messages already. Please wait a while before sending another."
+              data-words-attr="data-sending|While sending;data-sent|Sent;data-failed|Didn’t send;data-standin|Not connected yet;data-busy|Too many sent">
+          <div class="field">
+            <label for="enquiry-name" data-words="Name label">Your name</label>
+            <input id="enquiry-name" name="name" type="text" autocomplete="name" maxlength="80" required
+                   aria-describedby="enquiry-name-error" data-missing="Please add your name."
+                   data-words-attr="data-missing|Name left empty">
+            <p class="error" id="enquiry-name-error" hidden></p>
+          </div>
+          <div class="field">
+            <label for="enquiry-email" data-words="Email label">Email</label>
+            <input id="enquiry-email" name="email" type="email" autocomplete="email" spellcheck="false" autocapitalize="off"
+                   maxlength="254" required aria-describedby="enquiry-email-error"
+                   data-missing="Please add your email, so I can reply."
+                   data-invalid="That email doesn’t look complete. Check it’s written like name@example.com."
+                   data-words-attr="data-missing|Email left empty;data-invalid|Email not complete">
+            <p class="error" id="enquiry-email-error" hidden></p>
+          </div>
+          <fieldset class="field choice">
+            <legend data-words="Who for: question">Who are the lessons for?</legend>
+            <label><input type="radio" name="forWhom" value="me"> <span data-words="Who for: me">Me</span></label>
+            <label><input type="radio" name="forWhom" value="my-child"> <span data-words="Who for: my child">My child</span></label>
+            <label><input type="radio" name="forWhom" value="someone-else"> <span data-words="Who for: someone else">Someone else</span></label>
+          </fieldset>
+          <div class="field">
+            <label for="enquiry-level" data-words="Level label">Where are you starting from?</label>
+            <input id="enquiry-level" name="level" type="text" maxlength="80"
+                   placeholder="New to the letters, reading slowly, Tajweed…"
+                   data-words-attr="placeholder|Level example">
+          </div>
+          <div class="field">
+            <label for="enquiry-timezone" data-words="Time zone label">Your time zone</label>
+            <input id="enquiry-timezone" name="timezone" type="text" maxlength="64" autocomplete="off" spellcheck="false"
+                   aria-describedby="enquiry-timezone-hint">
+            <p class="hint" id="enquiry-timezone-hint" data-words="Time zone hint">Filled in from this device, so I can suggest lesson times. Change it if it’s wrong.</p>
+          </div>
+          <div class="field">
+            <label for="enquiry-message" data-words="Message label">Message</label>
+            <textarea id="enquiry-message" name="message" rows="6" maxlength="4000" required
+                      aria-describedby="enquiry-message-error" data-missing="Please write a short message."
+                      data-words-attr="data-missing|Message left empty"></textarea>
+            <p class="error" id="enquiry-message-error" hidden></p>
+          </div>
+          <!-- A field people never see and bots fill in: the server then answers as usual and keeps nothing. -->
+          <p class="trap" aria-hidden="true">
+            <label>Leave this empty <input name="website" type="text" tabindex="-1" autocomplete="off"></label>
+          </p>
+          <div class="send">
+            <button class="button primary" type="submit" data-words="Send button">Send message</button>
+            <p class="privacy" data-words="Privacy line">Your details are only used to reply to you.</p>
+          </div>
+          <p class="status" role="status"></p>
+        </form>
+      </section>
+    </main>
+
+    <footer class="footer-base">
+      <a class="brand" href="./">
+        <svg class="mark" viewBox="-12 -12 24 24" aria-hidden="true" focusable="false">
+          <rect x="-8" y="-8" width="16" height="16" />
+          <rect x="-8" y="-8" width="16" height="16" transform="rotate(45)" />
+          <circle r="2" />
+        </svg>
+        <span class="name" translate="no">Alif to Ayah</span>
+      </a>
+      <nav aria-label="Footer">
+        <a href="qaida/" data-words="Footer link: Qaida">Free Qaida</a>
+        <a href="./#lessons" data-words="Footer link: lessons">One-to-one lessons</a>
+        <a href="./#about" data-words="Footer link: teacher">About the teacher</a>
+      </nav>
+      <p class="copyright" data-words="Copyright line">© 2026 Alif to Ayah</p>
+    </footer>
+  </div>
+</body>
+</html>
