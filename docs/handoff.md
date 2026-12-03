@@ -9,6 +9,16 @@ tags: [handoff, recordings, status]
 Written when the old PC was sold, so cloud sessions (instructed from the user's phone) and the new PC start from here.
 The repo is public: nothing private belongs in this file.
 
+## 2026-12-03: the backend has begun
+
+- The user: *"please build the backend … pick a place holder and start building"*. **Phases A and B are built**
+  ([[docs/architecture/10-roadmap|roadmap]]): `node tools/check-all.js` runs all 29 checks in about 30 s,
+  `.github/workflows/ci.yml` runs it on every push, and `server/` is the API skeleton (`node server/main.js --dev` →
+  `http://localhost:8780/`, the pages and `/api/v1/health` on one origin). ADR-0003, 0004 and 0005 accepted.
+- **Placeholder:** the working name *Alif to Ayah*, `https://alif-to-ayah.example`. The real name is one setting.
+- **Next in the backend:** phase C, enquiries (the contact page, `POST /enquiries`, the email alert printed locally).
+- Map of everything: [[docs/roadmap.canvas|the road map board]].
+
 ## 2026-11-27: one workspace again, on the new PC
 
 - **Everything is merged into `qaida-home-and-lesson-1-fixes`:** the old PC's last backup (`old-pc-backup`, nothing new in

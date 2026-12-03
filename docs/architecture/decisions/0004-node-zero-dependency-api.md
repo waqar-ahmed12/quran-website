@@ -1,7 +1,7 @@
 ---
 tags: [architecture, adr]
 adr: 4
-status: proposed
+status: accepted
 date: 2026-10-08
 ---
 # ADR-0004: The API is Node 24 with no dependencies
@@ -9,7 +9,7 @@ date: 2026-10-08
 **Part of** [[docs/architecture/decisions/README|Decision log]] · applies to [[docs/architecture/03-backend|Backend]]
 
 ## Status
-Proposed, waiting for your yes.
+Accepted on 2026-12-03. The user handed the choice to Claude ("pick a placeholder and start building"), and phase B of the roadmap is built on it.
 
 ## Context
 - Node 24 (validly signed) is the one runtime trusted on this PC. Python is the worm, and installing new software waits

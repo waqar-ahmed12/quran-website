@@ -1,7 +1,7 @@
 ---
 tags: [architecture, adr]
 adr: 3
-status: proposed
+status: accepted
 date: 2026-10-08
 ---
 # ADR-0003: Local first. Accounts are optional, and no lesson needs the server
@@ -10,7 +10,7 @@ date: 2026-10-08
 and [[docs/architecture/06-sync|Progress sync]]
 
 ## Status
-Proposed, waiting for your yes.
+Accepted on 2026-12-03. The user handed the choice to Claude ("pick a placeholder and start building"), and phase B of the roadmap is built on it.
 
 ## Context
 - The Qaida works today with no account and no network. Its design notes say so on purpose

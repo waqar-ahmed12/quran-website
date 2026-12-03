@@ -13,9 +13,9 @@ argue the same question again in six months.
 |---|---|---|---|
 | 1 | [[docs/architecture/decisions/0001-static-frontend\|A static frontend, with no framework and no build step]] | accepted | 2026-09-12 |
 | 2 | [[docs/architecture/decisions/0002-content-as-code\|Lessons, words and verses are code, not database rows]] | accepted | 2026-09-14 |
-| 3 | [[docs/architecture/decisions/0003-local-first\|Local first; accounts are optional]] | proposed | 2026-10-08 |
-| 4 | [[docs/architecture/decisions/0004-node-zero-dependency-api\|The API is Node 24 with no dependencies]] | proposed | 2026-10-08 |
-| 5 | [[docs/architecture/decisions/0005-sqlite\|SQLite is the database]] | proposed | 2026-10-08 |
+| 3 | [[docs/architecture/decisions/0003-local-first\|Local first; accounts are optional]] | accepted | 2026-10-08 |
+| 4 | [[docs/architecture/decisions/0004-node-zero-dependency-api\|The API is Node 24 with no dependencies]] | accepted | 2026-10-08 |
+| 5 | [[docs/architecture/decisions/0005-sqlite\|SQLite is the database]] | accepted | 2026-10-08 |
 | 6 | [[docs/architecture/decisions/0006-progress-event-log\|Progress syncs as an append-only log of events]] | proposed | 2026-10-08 |
 | 7 | [[docs/architecture/decisions/0007-email-link-sign-in\|Sign in with an emailed link, not a password]] | proposed | 2026-10-08 |
 | 8 | [[docs/architecture/decisions/0008-adults-hold-accounts\|Adults hold accounts; children are learner profiles]] | proposed | 2026-10-08 |

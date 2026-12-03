@@ -9,9 +9,11 @@ Alif to Ayah (working name) is a site for learning to read the Qur'an. It has th
 of 29 lessons that works on any device with no sign-up, and one-to-one lessons with a teacher. This folder explains how
 the whole thing is built: what exists, what is planned, and why each choice was made.
 
-**Where it stands, 2026-10-08.** The **frontend is built**: the landing page, Qaida lessons 1–23, and 25 check scripts
-that test it without a browser. The **backend and database are designed here but not built yet**. They get built in
-phases, each one signed off before the next ([[docs/architecture/10-roadmap|roadmap]]).
+**Where it stands, 2026-12-03.** The **frontend is built**: the landing page, Qaida lessons 1–23, and 27 check scripts
+that test it without a browser. The **backend has begun**: phase A (one command for every check, and CI) and phase B
+(the API skeleton: `server/`, the database and its first migration, `/api/v1/health`) are built. The rest is designed
+here and built in phases ([[docs/architecture/10-roadmap|roadmap]]), under the placeholder name until the real one is
+chosen.
 
 ## Read in this order
 

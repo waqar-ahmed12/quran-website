@@ -34,7 +34,9 @@
 - **Building Lesson 2 (step 4)?** Read `docs/lesson-2/` first — the full specification, `README.md` in that folder
   says the order. `docs/lesson-2/09-going-in-order.md` changes the whole Qaida, not just that lesson.
 - Preview with `node serve.js` → `http://localhost:8777/site/` (launch config "site"; "site-2" is the same on 8778, for when
-  another chat holds 8777).
+  another chat holds 8777). The API and the pages together: `node server/main.js --dev` → `http://localhost:8780/`
+  (launch config "api").
+- **Every check at once:** `node tools/check-all.js` (the lessons, the note links, the server tests; about 30 s).
 
 ## Site rules (security and speed, 2026-10-08)
 

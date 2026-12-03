@@ -1,0 +1,12 @@
+{
+  "name": "alif-to-ayah",
+  "private": true,
+  "description": "Alif to Ayah (working name): the landing page, the free Qaida, and its small API. No dependencies, ever (ADR-0004).",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "check": "node tools/check-all.js",
+    "dev": "node server/main.js --dev",
+    "preview": "node serve.js",
+    "test:server": "node --test \"server/test/*.test.js\""
+  }
+}

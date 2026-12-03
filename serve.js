@@ -73,6 +73,10 @@ function siteHeaders(sitePath) {
   return found;
 }
 
+// The API's  node server/main.js --dev  serves site/ with these same headers (server/dev-site.js); it only borrows them.
+module.exports = { siteHeaders, types };
+if (require.main !== module) return;
+
 http.createServer((req, res) => {
   if (!hosts.has((req.headers.host || '').replace(/:\d+$/, ''))) {
     res.writeHead(403);

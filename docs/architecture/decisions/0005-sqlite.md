@@ -1,7 +1,7 @@
 ---
 tags: [architecture, adr]
 adr: 5
-status: proposed
+status: accepted
 date: 2026-10-08
 ---
 # ADR-0005: SQLite is the database
@@ -10,7 +10,7 @@ date: 2026-10-08
 and [[docs/architecture/08-deployment-and-operations|Deployment and operations]]
 
 ## Status
-Proposed, waiting for your yes.
+Accepted on 2026-12-03. The user handed the choice to Claude ("pick a placeholder and start building"), and phase B of the roadmap is built on it.
 
 ## Context
 - The load is small: one teacher, tens of one-to-one students, perhaps thousands of free users, with most of them

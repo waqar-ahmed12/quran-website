@@ -1,6 +1,6 @@
 ---
 tags: [architecture, backend]
-status: planned
+status: building
 ---
 # 3. Backend
 
@@ -10,8 +10,11 @@ endpoints in [[docs/architecture/05-api|API]]
 **In one paragraph.** One Node 24 process, built only from Node's own modules (`node:http`, `node:sqlite`,
 `node:crypto`, `node:test`, and the built-in `fetch`), so there is nothing to `npm install`
 ([[docs/architecture/decisions/0004-node-zero-dependency-api|ADR-0004]]). It is a **modular monolith**: one program to
-deploy, split inside into feature modules with clear edges. It is not built yet; phase B of the
-[[docs/architecture/10-roadmap|roadmap]] builds the skeleton.
+deploy, split inside into feature modules with clear edges. **The skeleton is built (phase B, 2026-12-03):**
+`main.js`, `config.js`, `dev-site.js` (the pages beside the API with `--dev`), `http/` without `validate.js`, `db/` with
+`0001_init.sql`, and `test/`. `modules/`, `mail/` and `jobs.js` come with the phases of the
+[[docs/architecture/10-roadmap|roadmap]] that need them. Run it with `node server/main.js --dev`, then
+`http://localhost:8780/`.
 
 ## Why there is a backend at all
 

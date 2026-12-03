@@ -6,6 +6,7 @@ tags: [map]
 Open **Graph view** (Ctrl+G) to see how these notes connect. Add a `[[link]]` in any note and a line appears in the graph.
 
 ## Where the work stands
+- [[docs/roadmap.canvas|Road map]] - where we are and what is left, all three tracks on one board (2026-12-03)
 - [[docs/handoff|Handoff]] - the branch, the site, the recordings, and the move to the new PC (one workspace, 2026-11-27)
 - [[CLAUDE|Claude's instructions]] - the rules every session reads first
 

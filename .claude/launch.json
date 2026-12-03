@@ -14,6 +14,12 @@
       "port": 8778
     },
     {
+      "name": "api",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["server/main.js", "--dev"],
+      "port": 8780
+    },
+    {
       "name": "site-phone",
       "runtimeExecutable": "node",
       "runtimeArgs": ["serve.js", "--phone", "8779"],

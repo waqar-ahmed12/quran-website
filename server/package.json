@@ -1,0 +1,7 @@
+{
+  "name": "alif-to-ayah-api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "The API: Node's own modules only. A test fails if a dependency ever appears (ADR-0004)."
+}
