@@ -51,7 +51,7 @@
     { "id": "bI", "type": "text", "color": "3", "x": 2180, "y": 840, "width": 320, "height": 180,
       "text": "### I · Launch hardening\nOverlaps landing phase 7.\n\n**Partly done:** CSP, headers, fonts, WebP." },
     { "id": "bC", "type": "text", "color": "4", "x": 380, "y": 1060, "width": 320, "height": 180,
-      "text": "### C · Enquiries\n`contact.html` saves to the database and alerts you (printed locally until G).\n\n**Built 3 Dec.**" },
+      "text": "### C · Enquiries\n`contact/` saves to the database and alerts you (printed locally until G).\n\n**Built 3 Dec.**" },
     { "id": "bH", "type": "text", "color": "2", "x": 2180, "y": 1060, "width": 320, "height": 180,
       "text": "### H · Voice to the teacher\nOnly if [[docs/architecture/decisions/0011-voice-to-teacher-gated|ADR-0011]] is accepted.\n\n**Blocked on your decision.**" },
 

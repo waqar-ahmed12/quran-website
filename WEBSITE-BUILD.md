@@ -392,9 +392,9 @@ wifi and prints the address to open (Windows asks to allow Node: Private network
      the form to a form service (set `action` on `.enquiry`; Formspree, Web3Forms or the host's own forms, once the host
      is chosen) and test that a message arrives. Put the real WhatsApp number in (`https://wa.me/<number>`). The form
      collects names and emails from visitors abroad, so add a short privacy page and link it from the privacy line.
-   - **The contact page is built (2026-12-03, with backend phase C).** `site/contact.html`, reached from "Send an email":
+   - **The contact page is built (2026-12-03, with backend phase C).** `site/contact/`, reached from "Send an email":
      name, email, who the lessons are for, where they're starting, their time zone (filled in from the device) and the
-     message, in the footer's two-column layout, with a text field for every line (`contact-options.js`, TEMPORARY). Both
+     message, in the footer's two-column layout, with a text field for every line (`words-options.js`, TEMPORARY). Both
      forms now send to the site's own API (`enquiry.js`, `action="/api/v1/enquiries"`, ADR-0010) instead of a form
      service; where there is no API (the static preview, or online before phase G) they say "Stand-in form…" as before.
      Still for launch: the WhatsApp number and the privacy page.

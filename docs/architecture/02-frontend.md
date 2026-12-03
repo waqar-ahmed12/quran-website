@@ -20,7 +20,7 @@ check scripts can run the real code in Node with no browser.
 | Lessons 1–23 | `site/qaida/lesson-N.html` (23 pages) | Built; 24–29 planned ([[MAP]]) |
 | Exercises 4–22 | `site/qaida/exercise-N.html` (19 pages) · `exercise.js` | Built |
 | Recordings list | `site/qaida/recordings.html` · `recordings.js` (a teacher's tool: which clips are missing) | Built |
-| Contact page | `site/contact/` (the email form, moved off the landing page as decided in [[WEBSITE-BUILD]] §7, phase 5) | Planned, phase C |
+| Contact page | `site/contact/` (the email form, moved off the landing page as decided in [[WEBSITE-BUILD]] §7, phase 5) | Built 2026-12-03, phase C |
 | Account | `site/account/` (sign in, learners, export, delete) | Planned, phase D |
 | Teacher dashboard | `site/teach/` (enquiries, students, progress) | Planned, phase F |
 | Privacy | `site/privacy/` | Planned, phase G |

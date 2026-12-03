@@ -2,7 +2,7 @@
 <!-- The contact page (WEBSITE-BUILD.md §7, phase 5: "a contact page of its own"; built 2026-12-03 with backend phase C).
      The form sends to the site's own API, POST /api/v1/enquiries (ADR-0010), through enquiry.js, the same script as
      the landing page's footer form. Its layout is the landing page's footer: the words on the left, the form on the
-     right, one above the other on a phone. Every line has its text field in the options panel (contact-options.js). -->
+     right, one above the other on a phone. Every line has its text field in the options panel (../words-options.js). -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -20,22 +20,22 @@
       document.documentElement.dataset.theme = 'dark';
     }
   </script>
-  <link rel="preload" href="fonts/jost-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/cinzel-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="fonts/fonts.css">
-  <script src="prefetch.js" defer></script>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="preload" href="../fonts/jost-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../fonts/cinzel-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../fonts/fonts.css">
+  <script src="../prefetch.js" defer></script>
+  <link rel="stylesheet" href="../styles.css">
   <link rel="stylesheet" href="contact.css">
-  <script src="enquiry.js" defer></script>
-  <!-- TEMPORARY, local preview only: a text field for every line. Delete this line and contact-options.js once the
+  <script src="../enquiry.js" defer></script>
+  <!-- TEMPORARY, local preview only: a text field for every line. Delete this line once the
        words are chosen. -->
-  <script src="contact-options.js" defer></script>
+  <script src="../words-options.js" defer></script>
 </head>
 <body>
   <div class="footer contact-page">
     <main class="footer-inner">
       <section class="about" aria-labelledby="contact-title">
-        <a class="back" href="./" data-words="Back link">Back to the home page</a>
+        <a class="back" href="../" data-words="Back link">Back to the home page</a>
         <p class="label" data-words="Small heading">Contact</p>
         <h1 class="lead" id="contact-title" data-words="Heading">Ask about lessons</h1>
         <p class="intro" data-words="Line under the heading">Tell me who the lessons are for and where you’d like to start. I’ll reply by email.</p>
@@ -104,7 +104,7 @@
     </main>
 
     <footer class="footer-base">
-      <a class="brand" href="./">
+      <a class="brand" href="../">
         <svg class="mark" viewBox="-12 -12 24 24" aria-hidden="true" focusable="false">
           <rect x="-8" y="-8" width="16" height="16" />
           <rect x="-8" y="-8" width="16" height="16" transform="rotate(45)" />
@@ -113,9 +113,9 @@
         <span class="name" translate="no">Alif to Ayah</span>
       </a>
       <nav aria-label="Footer">
-        <a href="qaida/" data-words="Footer link: Qaida">Free Qaida</a>
-        <a href="./#lessons" data-words="Footer link: lessons">One-to-one lessons</a>
-        <a href="./#about" data-words="Footer link: teacher">About the teacher</a>
+        <a href="../qaida/" data-words="Footer link: Qaida">Free Qaida</a>
+        <a href="../#lessons" data-words="Footer link: lessons">One-to-one lessons</a>
+        <a href="../#about" data-words="Footer link: teacher">About the teacher</a>
       </nav>
       <p class="copyright" data-words="Copyright line">© 2026 Alif to Ayah</p>
     </footer>

@@ -1,7 +1,7 @@
-// TEMPORARY, preview only: a text field for every line Claude wrote on the contact page (the user's standing rule,
+// TEMPORARY, preview only: a text field for every line Claude wrote on a page (the user's standing rule,
 // WEBSITE-BUILD.md §7). Elements marked data-words edit their own text; data-words-attr lists attributes the page reads
 // ("attribute|label;attribute|label"), as on the Qaida pages. "Copy the words" puts every line on the clipboard, to
-// paste to Claude. Delete this file and its <script> line once the words are chosen.
+// paste to Claude. Used by the contact and account pages; delete it and their <script> lines once the words are chosen.
 
 (() => {
   const panel = document.createElement('details');

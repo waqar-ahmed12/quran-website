@@ -16,9 +16,9 @@ The repo is public: nothing private belongs in this file.
   `.github/workflows/ci.yml` runs it on every push, and `server/` is the API skeleton (`node server/main.js --dev` →
   `http://localhost:8780/`, the pages and `/api/v1/health` on one origin). ADR-0003, 0004 and 0005 accepted.
 - **Placeholder:** the working name *Alif to Ayah*, `https://alif-to-ayah.example`. The real name is one setting.
-- **Phase C is built too:** `site/contact.html` ("Send an email" on the landing page) and the footer form both send to
+- **Phase C is built too:** `site/contact/` ("Send an email" on the landing page) and the footer form both send to
   `POST /api/v1/enquiries`; the enquiry is saved and the teacher's alert is printed in the terminal (a real email
-  provider comes with the domain, phase G). Every line on the contact page has its text field (`contact-options.js`).
+  provider comes with the domain, phase G). Every line on the contact page has its text field (`words-options.js`).
 - **Next in the backend:** phase D, accounts (sign-in links, learners, download and delete my data).
 - Map of everything: [[docs/roadmap.canvas|the road map board]].
 
