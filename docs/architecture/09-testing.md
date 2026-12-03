@@ -31,8 +31,9 @@ crash, so the copied words carry hashes that the checks recompute, and a word ma
 
 **All of it at once: `node tools/check-all.js`** (phase A, 2026-12-03), the same command GitHub runs on every push. It
 runs everything below side by side, plus `links-check.js` (every `[[link]]` in the notes and boards opens something) and
-the server's tests (`node --test "server/test/*.test.js"`: 31, the pipeline, the migrations, the schema's promises and
-the server's standing rules), in about 30 s.
+the server's tests (`node --test "server/test/*.test.js"`: 55 by phase D, the pipeline, the migrations, the schema's
+promises, enquiries, signing in, learners, your data, every signed-in route called signed out, and the server's standing
+rules), in about 30 s.
 
 Each is `node tools/<name>.js`, and each prints what it checked and exits non-zero on any failure.
 

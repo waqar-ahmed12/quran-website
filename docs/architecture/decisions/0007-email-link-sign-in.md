@@ -1,7 +1,7 @@
 ---
 tags: [architecture, adr]
 adr: 7
-status: proposed
+status: accepted
 date: 2026-10-08
 ---
 # ADR-0007: Sign in with an emailed link, not a password
@@ -10,7 +10,7 @@ date: 2026-10-08
 [[docs/architecture/07-security-and-privacy|Security and privacy]]
 
 ## Status
-Proposed, waiting for your yes.
+Accepted on 2026-12-03. The user handed the choice to Claude ("pick a placeholder and start building"), and phase D of the roadmap is built on it.
 
 ## Context
 - The people who sign in are adults: parents, adult learners and the teacher. Most will sign in rarely, on a device

@@ -19,7 +19,9 @@ The repo is public: nothing private belongs in this file.
 - **Phase C is built too:** `site/contact/` ("Send an email" on the landing page) and the footer form both send to
   `POST /api/v1/enquiries`; the enquiry is saved and the teacher's alert is printed in the terminal (a real email
   provider comes with the domain, phase G). Every line on the contact page has its text field (`words-options.js`).
-- **Next in the backend:** phase D, accounts (sign-in links, learners, download and delete my data).
+- **Phase D is built too:** `site/account/`: sign in with an emailed link (printed in the terminal locally), learners,
+  "Download my data", "Delete my account". Nothing links to it yet (the user's call, once phase E syncs progress).
+- **Next in the backend:** phase E, progress sync (the outbox in `shell.js`: every lesson check must pass unchanged).
 - Map of everything: [[docs/roadmap.canvas|the road map board]].
 
 ## 2026-11-27: one workspace again, on the new PC

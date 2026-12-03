@@ -25,7 +25,7 @@
     { "id": "api", "type": "text", "color": "4", "x": 1420, "y": 515, "width": 440, "height": 170,
       "text": "### API server\nNode 24, nothing to install. **Skeleton built 2026-12-03** (phase B): runs on this PC with `--dev`; on Fly in phase G.\n[[docs/architecture/03-backend|Backend note]] · [[docs/architecture/05-api|API note]]" },
     { "id": "modules", "type": "text", "color": "3", "x": 1420, "y": 705, "width": 440, "height": 170,
-      "text": "### Inside it\nauth · learners · progress · enquiries · teach · privacy\nroutes → services → SQL" },
+      "text": "### Inside it\nauth · learners · progress · enquiries · teach · privacy\nroutes → services → SQL\n**Built 3 Dec:** enquiries, auth, learners, privacy" },
 
     { "id": "g-data", "type": "group", "label": "4. Data", "x": 2100, "y": 665, "width": 480, "height": 420 },
     { "id": "sqlite", "type": "text", "color": "4", "x": 2120, "y": 705, "width": 440, "height": 170,

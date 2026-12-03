@@ -1,7 +1,7 @@
 ---
 tags: [architecture, adr]
 adr: 8
-status: proposed
+status: accepted
 date: 2026-10-08
 ---
 # ADR-0008: Adults hold accounts; children are learner profiles
@@ -10,7 +10,7 @@ date: 2026-10-08
 and [[docs/architecture/07-security-and-privacy|Security and privacy]]
 
 ## Status
-Proposed, waiting for your yes.
+Accepted on 2026-12-03. The user handed the choice to Claude ("pick a placeholder and start building"), and phase D of the roadmap is built on it.
 
 ## Context
 - The teacher teaches every age ([[WEBSITE-BUILD]] §7, phase 2), so many learners are children.

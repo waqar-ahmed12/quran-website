@@ -10,10 +10,10 @@ endpoints in [[docs/architecture/05-api|API]]
 **In one paragraph.** One Node 24 process, built only from Node's own modules (`node:http`, `node:sqlite`,
 `node:crypto`, `node:test`, and the built-in `fetch`), so there is nothing to `npm install`
 ([[docs/architecture/decisions/0004-node-zero-dependency-api|ADR-0004]]). It is a **modular monolith**: one program to
-deploy, split inside into feature modules with clear edges. **Built so far (phases B and C, 2026-12-03):** `main.js`,
-`config.js`, `dev-site.js` (the pages beside the API with `--dev`), `http/`, `db/` with `0001_init.sql`,
-`modules/enquiries/`, `mail/mailer.js` (the `console` sender only) and `test/`. The other modules and `jobs.js` come
-with the phases of the [[docs/architecture/10-roadmap|roadmap]] that need them. Run it with `node server/main.js --dev`, then
+deploy, split inside into feature modules with clear edges. **Built so far (phases B to D, 2026-12-03):** `main.js`,
+`config.js`, `dev-site.js` (the pages beside the API with `--dev`), `http/` (with `cookies.js`), `db/` with
+`0001_init.sql`, `modules/` `enquiries`, `auth`, `learners` and `privacy`, `mail/mailer.js` (the `console` sender only),
+`jobs.js` and `test/`. `progress` and `teach` come with the phases of the [[docs/architecture/10-roadmap|roadmap]] that need them. Run it with `node server/main.js --dev`, then
 `http://localhost:8780/`.
 
 ## Why there is a backend at all

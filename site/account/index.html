@@ -1,0 +1,157 @@
+<!doctype html>
+<!-- The account page (docs/architecture/02-frontend.md; backend phase D, 2026-12-03): sign in with an emailed link
+     (ADR-0007), the learners under the account (ADR-0008), and "Download my data" and "Delete my account"
+     (07-security-and-privacy.md). account.js shows one of the views below; every line is on this page, with its text
+     field in the options panel (../words-options.js). -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your account · Alif to Ayah</title>
+  <meta name="description" content="Sign in to keep each learner’s place on every device.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#1F1A18">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231F1A18'/><path d='M8 7v18c3-2 6-2 8 0 2-2 5-2 8 0V7c-3-2-6-2-8 0-2-2-5-2-8 0z' fill='none' stroke='%23C9A046' stroke-width='2' stroke-linejoin='round'/><line x1='16' y1='7' x2='16' y2='25' stroke='%23C9A046' stroke-width='1.5'/></svg>">
+  <!-- Light or dark before the page draws: the choice made on the home page (same site, same storage), otherwise
+       dark. The same script as the Qaida's, so the same hash in site/_headers allows it. -->
+  <script>
+    try {
+      document.documentElement.dataset.theme = localStorage.getItem('theme') === 'light' ? 'light' : 'dark';
+    } catch {
+      document.documentElement.dataset.theme = 'dark';
+    }
+  </script>
+  <link rel="preload" href="../fonts/jost-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../fonts/cinzel-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../fonts/fonts.css">
+  <script src="../prefetch.js" defer></script>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../pages.css">
+  <script src="account.js" defer></script>
+  <!-- TEMPORARY, local preview only: a text field for every line. Delete this line once the words are chosen. -->
+  <script src="../words-options.js" defer></script>
+</head>
+<body>
+  <div class="footer page-of-its-own">
+    <main class="footer-inner account">
+      <section class="about" aria-labelledby="account-title">
+        <a class="back" href="../" data-words="Back link">Back to the home page</a>
+        <p class="label" data-words="Small heading">Account</p>
+        <h1 class="lead" id="account-title" data-words="Heading">Your account</h1>
+        <p class="intro" data-words="Line under the heading">Sign in to keep each learner’s place on every device, and to share their progress with your teacher. The Qaida works without an account.</p>
+      </section>
+
+      <section aria-label="Account" aria-live="polite">
+        <p data-view="checking" data-words="While checking">Checking whether you’re signed in…</p>
+
+        <p data-view="standin" hidden data-words="Not connected yet">Accounts aren’t switched on here yet: this copy of the site has no server behind it.</p>
+
+        <!-- Signed out: ask for a link. -->
+        <div data-view="out" hidden>
+          <form class="enquiry sign-in" novalidate
+                data-sending="Sending…"
+                data-sent="Check your email for a link to sign in. It works once, for the next 15 minutes. If it hasn’t come, look in your spam folder."
+                data-failed="The link didn’t send. Please try again in a moment."
+                data-busy="You’ve asked for a few links already. Please wait a while, then try again."
+                data-bad-link="That sign-in link has been used or has run out. Ask for a new one below."
+                data-deleted="Your account and everything in it are deleted."
+                data-signed-out="You’re signed out."
+                data-words-attr="data-sent|Link sent;data-sending|While sending;data-failed|Didn’t send;data-busy|Too many links;data-bad-link|Link used or run out;data-deleted|Account deleted;data-signed-out|Signed out">
+            <p class="status" role="status"></p>
+            <div class="field">
+              <label for="sign-in-email" data-words="Email label">Your email</label>
+              <input id="sign-in-email" name="email" type="email" autocomplete="email" spellcheck="false" autocapitalize="off"
+                     maxlength="254" required aria-describedby="sign-in-email-error"
+                     data-missing="Please add your email, so I can send the link."
+                     data-invalid="That email doesn’t look complete. Check it’s written like name@example.com."
+                     data-words-attr="data-missing|Email left empty;data-invalid|Email not complete">
+              <p class="error" id="sign-in-email-error" hidden></p>
+            </div>
+            <div class="send">
+              <button class="button primary" type="submit" data-words="Send link button">Send me a link</button>
+              <p class="privacy" data-words="No password line">No password: each time, a link comes to your email.</p>
+            </div>
+          </form>
+        </div>
+
+        <!-- Signed in. -->
+        <div data-view="in" hidden>
+          <div class="part">
+            <p><span data-words="Signed in as">Signed in as</span> <strong class="email"></strong></p>
+            <button class="button sign-out" type="button" data-words="Sign out button">Sign out</button>
+          </div>
+
+          <div class="part">
+            <h2 data-words="Learners heading">Learners</h2>
+            <p class="none" hidden data-words="No learners yet">No learners yet. Add one for each person learning: yourself, or each of your children.</p>
+            <ul class="learners"
+                data-madani="Madani script" data-indopak="Indo-Pak script"
+                data-fatha="fatha, kasra, damma" data-zabar="zabar, zair, paish"
+                data-change="Change" data-remove="Remove" data-remove-sure="Remove, and their progress"
+                data-words-attr="data-madani|Madani script;data-indopak|Indo-Pak script;data-fatha|Names: fatha;data-zabar|Names: zabar;data-change|Change button;data-remove|Remove button;data-remove-sure|Remove button, second click"></ul>
+
+            <form class="enquiry learner-form" novalidate data-add="Add a learner" data-change="Change"
+                  data-words-attr="data-add|Add a learner heading;data-change|Change a learner heading">
+              <h2 class="learner-form-title">Add a learner</h2>
+              <div class="field">
+                <label for="learner-name" data-words="Learner name label">Name (a nickname is fine)</label>
+                <input id="learner-name" name="displayName" type="text" maxlength="40" required autocomplete="off"
+                       aria-describedby="learner-name-error" data-missing="Please add a name."
+                       data-words-attr="data-missing|Learner name left empty">
+                <p class="error" id="learner-name-error" hidden></p>
+              </div>
+              <fieldset class="field choice">
+                <legend data-words="Script question">The letters they read</legend>
+                <label><input type="radio" name="script" value="madani" checked> <span data-words="Script: Madani">Madani</span></label>
+                <label><input type="radio" name="script" value="indopak"> <span data-words="Script: Indo-Pak">Indo-Pak</span></label>
+              </fieldset>
+              <fieldset class="field choice">
+                <legend data-words="Names question">The marks are called</legend>
+                <label><input type="radio" name="names" value="fatha" checked> <span data-words="Names: fatha choice">Fatha, kasra, damma</span></label>
+                <label><input type="radio" name="names" value="zabar"> <span data-words="Names: zabar choice">Zabar, zair, paish</span></label>
+              </fieldset>
+              <div class="send">
+                <button class="button primary" type="submit" data-words="Save learner button">Save</button>
+                <button class="quiet cancel" type="button" hidden data-words="Cancel button">Cancel</button>
+              </div>
+              <p class="status" role="status" data-failed="That didn’t save. Please try again." data-full="That’s the most learners one account can hold."
+                 data-words-attr="data-failed|Learner didn’t save;data-full|Too many learners"></p>
+            </form>
+          </div>
+
+          <div class="part">
+            <h2 data-words="Your data heading">Your data</h2>
+            <p data-words="Your data line">Everything kept about you and your learners, in one file.</p>
+            <a class="button" href="/api/v1/me/export" download data-words="Download button">Download my data</a>
+          </div>
+
+          <div class="part">
+            <h2 data-words="Delete heading">Delete your account</h2>
+            <p data-words="Delete line">This deletes your account and every learner’s progress at once. It can’t be undone.</p>
+            <button class="button danger delete-account" type="button" data-sure="Yes, delete everything"
+                    data-words="Delete button" data-words-attr="data-sure|Delete button, second click">Delete my account</button>
+            <p class="status" role="status" data-failed="That didn’t work. Please try again." data-words-attr="data-failed|Delete didn’t work"></p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer-base">
+      <a class="brand" href="../">
+        <svg class="mark" viewBox="-12 -12 24 24" aria-hidden="true" focusable="false">
+          <rect x="-8" y="-8" width="16" height="16" />
+          <rect x="-8" y="-8" width="16" height="16" transform="rotate(45)" />
+          <circle r="2" />
+        </svg>
+        <span class="name" translate="no">Alif to Ayah</span>
+      </a>
+      <nav aria-label="Footer">
+        <a href="../qaida/" data-words="Footer link: Qaida">Free Qaida</a>
+        <a href="../#lessons" data-words="Footer link: lessons">One-to-one lessons</a>
+        <a href="../contact/" data-words="Footer link: contact">Contact</a>
+      </nav>
+      <p class="copyright" data-words="Copyright line">© 2026 Alif to Ayah</p>
+    </footer>
+  </div>
+</body>
+</html>
