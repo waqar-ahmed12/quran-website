@@ -29,7 +29,7 @@ export function loadConfig(env = process.env, { dev = false } = {}) {
     teacherEmail: env.TEACHER_EMAIL ?? (dev ? 'teacher@alif-to-ayah.example' : undefined),
     mail: { provider: env.MAIL_PROVIDER ?? (dev ? 'console' : undefined) },
     dev,
-    rateLimit: { perMinute: 300, enquiriesPerHour: 5 },
+    rateLimit: { perMinute: 300, enquiriesPerHour: 5, linksPerHourPerAddress: 5, linksPerHourPerEmail: 3 },
   };
 
   const wrong = [];

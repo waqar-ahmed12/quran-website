@@ -12,7 +12,7 @@ export function createMailer({ provider }, { quiet = false } = {}) {
       if (sent.length > 20) sent.shift();
       if (quiet) return;
       process.stdout.write(`\n--- mail, printed here and not sent (MAIL_PROVIDER=console) ---\nTo: ${mail.to}\n`
-        + `Reply-To: ${mail.replyTo}\nSubject: ${mail.subject}\n\n${mail.text}\n--- end of mail ---\n\n`);
+        + `${mail.replyTo ? `Reply-To: ${mail.replyTo}\n` : ''}Subject: ${mail.subject}\n\n${mail.text}\n--- end of mail ---\n\n`);
     },
   };
 }

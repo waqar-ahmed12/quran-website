@@ -1,6 +1,6 @@
 // Every API request takes the same path, in this order (docs/architecture/03-backend.md): a request id, the security
-// headers, the rate limit, the route; for a changing request, the Origin check and a JSON body of at most 64 KB; then
-// the route's handler, and one log line. Sign-in cookies join in phase D, with the first route that needs them.
+// headers, the rate limit, the route; for a changing request, the Origin check and a JSON body of at most 64 KB; for a
+// route marked `auth`, the session cookie to an account (or 401); then the route's handler, and one log line.
 
 import { randomBytes } from 'node:crypto';
 import { Problem, problemBody } from './problem.js';
@@ -17,7 +17,7 @@ const HEADERS = {
   'X-Frame-Options': 'DENY',
 };
 
-export function createPipeline({ router, config, log, context }) {
+export function createPipeline({ router, config, log, context, authenticate = () => null }) {
   const overLimit = rateLimiter(config.rateLimit.perMinute);
   return async (req, res) => {
     const started = performance.now();
@@ -47,7 +47,14 @@ export function createPipeline({ router, config, log, context }) {
         }
         body = await readJson(req);
       }
-      const reply = await found.route.handler({ ...context, req, params: found.params, query: url.searchParams, body, requestId });
+      let account = null;
+      if (found.route.auth) {
+        account = authenticate(req, res);
+        if (!account) throw new Problem(401, 'signed-out', 'Sign in first');
+      }
+      const reply = await found.route.handler({
+        ...context, req, params: found.params, query: url.searchParams, body, account, requestId,
+      });
       send(res, reply.status ?? 200, reply.body, reply.headers);
     } catch (err) {
       let problem = err;
